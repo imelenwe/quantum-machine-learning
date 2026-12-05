@@ -107,6 +107,15 @@
   .wgrid > div { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 8px; padding: 10px 12px; }
 
   /* one calculation */
+  .topf { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: baseline;
+    background: var(--step-bg); border: 1px solid var(--step); border-radius: 10px; padding: 12px 16px; margin: 0 0 14px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 14.5px; line-height: 1.9; }
+  .topf > div { min-width: 0; overflow-wrap: anywhere; }
+  .topf .lab { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--step); font-weight: 700; }
+  .topf .dim { font-family: -apple-system, "Segoe UI", Arial, sans-serif; font-size: 13px; }
+  @media (max-width: 560px) { .topf { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+  .fold > summary { cursor: pointer; font-size: 14.5px; color: var(--accent); padding: 4px 0; }
+  .fold[open] > summary { margin-bottom: 10px; }
   .calc { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 10px; margin: 0 0 12px; overflow: hidden; }
   .calc .ct { font-size: 14px; font-weight: 600; padding: 8px 14px; background: var(--surface-2); border-bottom: 1px solid var(--surface-border); }
   .calc .cr { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 7px 14px; border-bottom: 1px dashed var(--surface-border);
@@ -145,7 +154,7 @@
 <div class="layout">
 <nav class="toc" aria-label="Reading map">
   <div class="toc-title">Reading map</div>
-  <ol id="toc-list"><li class="group">Before we start</li><li><a href="#picture">The picture</a></li><li><a href="#start">Starting numbers</a></li><li><a href="#tools">The four tools</a></li><li class="group"><a class="g" href="#layer1">Layer 1 · all words</a></li><li><a href="#s1"><span class="n">1</span>Layer 1 weights</a></li><li><a href="#s2"><span class="n">2</span>q, k, v</a></li><li><a href="#s3"><span class="n">3</span>Scores</a></li><li><a href="#s4"><span class="n">4</span>Softmax</a></li><li><a href="#s5"><span class="n">5</span>Blend values</a></li><li><a href="#s6"><span class="n">6</span>Residual 1</a></li><li><a href="#s7"><span class="n">7</span>MLP</a></li><li><a href="#s8"><span class="n">8</span>Residual 2 → h</a></li><li class="group"><a class="g" href="#layer2">Layer 2 · last word</a></li><li><a href="#s9"><span class="n">9</span>Where inputs come from</a></li><li><a href="#s10"><span class="n">10</span>q3, k, v</a></li><li><a href="#s11"><span class="n">11</span>Scores</a></li><li><a href="#s12"><span class="n">12</span>Softmax</a></li><li><a href="#s13"><span class="n">13</span>Blend values</a></li><li><a href="#s14"><span class="n">14</span>Residual 1</a></li><li><a href="#s15"><span class="n">15</span>MLP</a></li><li><a href="#s16"><span class="n">16</span>Residual 2 → out3</a></li><li class="group"><a class="g" href="#readout">Readout</a></li><li><a href="#s17"><span class="n">17</span>Logits</a></li><li><a href="#s18"><span class="n">18</span>Probabilities</a></li><li class="group">Wrap-up</li><li><a href="#algorithm">The algorithm</a></li><li><a href="#simplified">What we simplified</a></li><li><a href="#allnumbers">All numbers, one table</a></li></ol>
+  <ol id="toc-list"><li class="group">Before we start</li><li><a href="#picture">The picture</a></li><li><a href="#start">Starting numbers</a></li><li><a href="#tools">The four tools</a></li><li class="group"><a class="g" href="#layer1">Layer 1 · all words</a></li><li><a href="#s1"><span class="n">1</span>Layer 1 weights</a></li><li><a href="#s2"><span class="n">2</span>q, k, v</a></li><li><a href="#s3"><span class="n">3</span>Attention scores</a></li><li><a href="#s4"><span class="n">4</span>Attention weights</a></li><li><a href="#s5"><span class="n">5</span>Attention</a></li><li><a href="#s6"><span class="n">6</span>Residual 1</a></li><li><a href="#s7"><span class="n">7</span>MLP</a></li><li><a href="#s8"><span class="n">8</span>Residual 2 → h</a></li><li class="group"><a class="g" href="#layer2">Layer 2 · last word</a></li><li><a href="#s9"><span class="n">9</span>Where inputs come from</a></li><li><a href="#s10"><span class="n">10</span>q3, k, v</a></li><li><a href="#s11"><span class="n">11</span>Attention scores</a></li><li><a href="#s12"><span class="n">12</span>Attention weights</a></li><li><a href="#s13"><span class="n">13</span>Attention</a></li><li><a href="#s14"><span class="n">14</span>Residual 1</a></li><li><a href="#s15"><span class="n">15</span>MLP</a></li><li><a href="#s16"><span class="n">16</span>Residual 2 → out3</a></li><li class="group"><a class="g" href="#readout">Readout</a></li><li><a href="#s17"><span class="n">17</span>Logits</a></li><li><a href="#s18"><span class="n">18</span>Probabilities</a></li><li class="group">Wrap-up</li><li><a href="#algorithm">The algorithm</a></li></ol>
 </nav>
 <main class="page">
 
@@ -166,7 +175,7 @@
       <div class="fbox l2"><b>Layer 2 · Steps 9–16</b><span class="sub">same recipe, new weights</span><br><span class="sub">only Token 3 finishes; Tokens 1, 2 give keys and values</span>
         <div class="inlayer"><span class="chip mix">attention</span>→<span class="chip">+ input</span>→<span class="chip own">MLP</span>→<span class="chip">+ again</span></div></div>
       <div class="farrow"><span></span><span class="shaft"><i></i><b></b></span><span class="what">out3<span>1 vector: the last word</span></span></div>
-      <div class="fbox ro"><b>Readout · Steps 17–18</b><span class="sub">out3 × W_U → 4 word scores → softmax</span></div>
+      <div class="fbox ro"><b>Readout · Steps 17–18</b><span class="sub">out3 × W<sub>U</sub> → 4 word scores → softmax</span></div>
       <div class="farrow"><span></span><span class="shaft"><i></i><b></b></span><span class="what">probabilities<span>one per vocabulary word</span></span></div>
       <div class="fbox ans"><b>Next word</b>“today” (78.8%)</div>
     </div>
@@ -186,11 +195,13 @@
       <tr><td>2</td><td>is</td><td><span class="nm">x2</span> = <span class="vec">[0, 1]</span></td></tr>
       <tr><td>3</td><td>blue</td><td><span class="nm">x3</span> = <span class="vec">[1, 1]</span></td></tr>
     </tbody></table></div>
-    <p><b>Names used on this page.</b> v[1] means the first number of vector v, v[2] the second. Weight matrices carry their layer: <span class="nm cw">WQ<sup>L1</sup></span> is Layer 1's query matrix. Layer 2's vectors carry a small <sup>L2</sup> (for example <span class="nm ck">k1<sup>L2</sup></span>) so they are never confused with Layer 1's k1. Colours: <span class="nm cq">query q</span>, <span class="nm ck">key k</span>, <span class="nm cv">value v</span>, <span class="nm ca">attention output</span>, <span class="nm cm">MLP output</span>, <span class="nm co">layer output</span>.</p>
+    <p><b>Names used on this page.</b> v[1] means the first number of vector v, v[2] the second. Weight matrices are named by layer, as in the PDF: <span class="nm cw">WQ<sub>1</sub></span> is Layer 1's query matrix, <span class="nm cw">WQ<sub>2</sub></span> is Layer 2's. Colours: <span class="nm cq">query q</span>, <span class="nm ck">key k</span>, <span class="nm cv">value v</span>, <span class="nm ca">attention output</span>, <span class="nm cm">MLP output</span>, <span class="nm co">layer output</span>.</p>
   </section>
 
   <section id="tools" data-label="The four tools">
     <h2>The four tools, once</h2>
+    <details class="fold" id="tools-fold">
+    <summary>Vector × matrix, dot product, softmax, ReLU: open if you need a reminder</summary>
     <p>Every step below uses only these four operations. Each is shown here once with a small example; the steps repeat the formula every time anyway.</p>
     <h4>1. Vector × matrix</h4>
     <p>A vector [a, b] times a 2×2 matrix gives a new vector of 2 numbers. Each new number is the vector times <b>one column</b> of the matrix: first number with the first row, second number with the second row, then add.</p>
@@ -209,482 +220,366 @@
     <p>Every negative number becomes 0; every other number stays as it is.</p>
     <div class="math">ReLU([2.5, −1]) = [2.5, 0]</div>
     <p class="dim">How we round: every number is rounded to 3 decimals (weights to 4) as soon as it is shown, and the next line uses the rounded number, exactly as you would by hand. A computer at full precision agrees to within 0.001.</p>
+    </details>
   </section>
 
 <section id="layer1" class="part" data-label="Layer 1"><h2>Layer 1: every word gets updated</h2><p>Layer 1 runs the full recipe (Steps 1–8) for <b>all three words</b>. It has to, because Layer 2 will read all three of its outputs h1, h2, h3.</p></section>
 <section id="s1" class="step" data-label="Step 1 · Layer 1 weights">
   <div class="step-head"><span class="step-num">Step 1</span><h3>Write down Layer 1's weights</h3></div>
-  <div class="from"><b>Where we are:</b> we have the three starting vectors x1, x2, x3 (from the “Starting numbers” section). Layer 1 needs four fixed matrices. Training chose them earlier; during inference they never change.</div>
+  
+  <div class="from"><b>Where we are:</b> we have the three starting vectors. Layer 1 needs four fixed matrices: training chose them earlier, and they never change during inference.</div>
 <div class="wgrid">
-  <div><span class="nm cw">WQ<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span><div class="dim small">makes queries q</div></div>
-  <div><span class="nm cw">WK<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span><div class="dim small">makes keys k</div></div>
-  <div><span class="nm cw">WV<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span><div class="dim small">makes values v</div></div>
-  <div><span class="nm cw">W_mlp<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span><div class="dim small">used by the MLP in Step 7</div></div>
+  <div><span class="nm cw">WQ<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span><div class="dim small">makes queries q</div></div>
+  <div><span class="nm cw">WK<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span><div class="dim small">makes keys k</div></div>
+  <div><span class="nm cw">WV<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span><div class="dim small">makes values v</div></div>
+  <div><span class="nm cw">W<sub>mlp,1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span><div class="dim small">used by the MLP in Step 7</div></div>
 </div>
-<p>Each matrix is 2 rows × 2 columns. <b>W[r,c]</b> means the number in row r, column c. For example, in <span class="nm cw">WK<sup>L1</sup></span>, W[1,2] = 1 and W[2,1] = 0.</p>
+<p>Each matrix is 2 rows × 2 columns. <b>W[r,c]</b> means the number in row r, column c. For example, in <span class="nm cw">WK<sub>1</sub></span>, W[1,2] = 1 and W[2,1] = 0.</p>
 <p class="next">Next: turn each word into its three vectors q, k, v.</p>
 </section>
 <section id="s2" class="step" data-label="Step 2 · q, k, v">
   <div class="step-head"><span class="step-num">Step 2</span><h3>Make q, k, v for every word</h3></div>
-  <div class="from"><b>Where we are:</b> starting vectors x1 = <span class="vec">[1, 0]</span>, x2 = <span class="vec">[0, 1]</span>, x3 = <span class="vec">[1, 1]</span>, and the weights from Step 1. Now each word makes a <b>query</b> q (what it is looking for), a <b>key</b> k (what it offers to be found by) and a <b>value</b> v (the information it hands over).</div>
-<h4><span class="sn">Token 1 ("sky")</span></h4>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm cq">q</span> = <span class="nm cx">x</span> × <span class="nm cw">WQ</span> &nbsp;&nbsp; <span class="nm ck">k</span> = <span class="nm cx">x</span> × <span class="nm cw">WK</span> &nbsp;&nbsp; <span class="nm cv">v</span> = <span class="nm cx">x</span> × <span class="nm cw">WV</span><br><span class='dim'>x = the word's starting vector</span></div></div>
+  <div class="from"><b>Where we are:</b> starting vectors x1, x2, x3 and the weights from Step 1. Each word now makes a <b>query</b> q (what it is looking for), a <b>key</b> k (what it offers) and a <b>value</b> v (the information it hands over).</div>
 <div class="calc">
-  <div class="ct">Calculating <span class="nm cq">q1</span> (query of Token 1 ("sky"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q1</span> = <span class="nm cx">x1</span> × <span class="nm cw">WQ<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x1</span> times one column of the matrix)</span><br><span class="nm cq">q1</span>[1] = <span class="nm cx">x1</span>[1]·W[1,1] + <span class="nm cx">x1</span>[2]·W[2,1]<br><span class="nm cq">q1</span>[2] = <span class="nm cx">x1</span>[1]·W[1,2] + <span class="nm cx">x1</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WQ<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q1</span>[1] = (1)(1) + (0)(0) = 1 + 0 = <b>1</b><br><span class="nm cq">q1</span>[2] = (1)(0) + (0)(2) = 0 + 0 = <b>0</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q1</span> = <span class="vec">[1, 0]</span></div></div>
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q1</span> = <span class="nm cx">x1</span> × <span class="nm cw">WQ<sub>1</sub></span> &nbsp;&nbsp; <span class="nm ck">k1</span> = <span class="nm cx">x1</span> × <span class="nm cw">WK<sub>1</sub></span> &nbsp;&nbsp; <span class="nm cv">v1</span> = <span class="nm cx">x1</span> × <span class="nm cw">WV<sub>1</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(the starting numbers)</span><br><span class="nm cw">WQ<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span> &nbsp; <span class="nm cw">WK<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span> &nbsp; <span class="nm cw">WV<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q1</span> = [(1)(1) + (0)(0), (1)(0) + (0)(2)] = <b><span class="vec">[1, 0]</span></b><br><span class="nm ck">k1</span> = [(1)(1) + (0)(0), (1)(1) + (0)(1)] = <b><span class="vec">[1, 1]</span></b><br><span class="nm cv">v1</span> = [(1)(2) + (0)(0), (1)(0) + (0)(3)] = <b><span class="vec">[2, 0]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q1</span> = <span class="vec">[1, 0]</span> &nbsp;&nbsp; <span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> &nbsp;&nbsp; <span class="nm cv">v1</span> = <span class="vec">[2, 0]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm ck">k1</span> (key of Token 1 ("sky"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k1</span> = <span class="nm cx">x1</span> × <span class="nm cw">WK<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x1</span> times one column of the matrix)</span><br><span class="nm ck">k1</span>[1] = <span class="nm cx">x1</span>[1]·W[1,1] + <span class="nm cx">x1</span>[2]·W[2,1]<br><span class="nm ck">k1</span>[2] = <span class="nm cx">x1</span>[1]·W[1,2] + <span class="nm cx">x1</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WK<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k1</span>[1] = (1)(1) + (0)(0) = 1 + 0 = <b>1</b><br><span class="nm ck">k1</span>[2] = (1)(1) + (0)(1) = 1 + 0 = <b>1</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k1</span> = <span class="vec">[1, 1]</span></div></div>
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q2</span> = <span class="nm cx">x2</span> × <span class="nm cw">WQ<sub>1</sub></span> &nbsp;&nbsp; <span class="nm ck">k2</span> = <span class="nm cx">x2</span> × <span class="nm cw">WK<sub>1</sub></span> &nbsp;&nbsp; <span class="nm cv">v2</span> = <span class="nm cx">x2</span> × <span class="nm cw">WV<sub>1</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(the starting numbers)</span><br><span class="nm cw">WQ<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span> &nbsp; <span class="nm cw">WK<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span> &nbsp; <span class="nm cw">WV<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q2</span> = [(0)(1) + (1)(0), (0)(0) + (1)(2)] = <b><span class="vec">[0, 2]</span></b><br><span class="nm ck">k2</span> = [(0)(1) + (1)(0), (0)(1) + (1)(1)] = <b><span class="vec">[0, 1]</span></b><br><span class="nm cv">v2</span> = [(0)(2) + (1)(0), (0)(0) + (1)(3)] = <b><span class="vec">[0, 3]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q2</span> = <span class="vec">[0, 2]</span> &nbsp;&nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> &nbsp;&nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm cv">v1</span> (value of Token 1 ("sky"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cv">v1</span> = <span class="nm cx">x1</span> × <span class="nm cw">WV<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x1</span> times one column of the matrix)</span><br><span class="nm cv">v1</span>[1] = <span class="nm cx">x1</span>[1]·W[1,1] + <span class="nm cx">x1</span>[2]·W[2,1]<br><span class="nm cv">v1</span>[2] = <span class="nm cx">x1</span>[1]·W[1,2] + <span class="nm cx">x1</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WV<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cv">v1</span>[1] = (1)(2) + (0)(0) = 2 + 0 = <b>2</b><br><span class="nm cv">v1</span>[2] = (1)(0) + (0)(3) = 0 + 0 = <b>0</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span></div></div>
-</div><h4><span class="sn">Token 2 ("is")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm cq">q2</span> (query of Token 2 ("is"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q2</span> = <span class="nm cx">x2</span> × <span class="nm cw">WQ<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x2</span> times one column of the matrix)</span><br><span class="nm cq">q2</span>[1] = <span class="nm cx">x2</span>[1]·W[1,1] + <span class="nm cx">x2</span>[2]·W[2,1]<br><span class="nm cq">q2</span>[2] = <span class="nm cx">x2</span>[1]·W[1,2] + <span class="nm cx">x2</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WQ<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q2</span>[1] = (0)(1) + (1)(0) = 0 + 0 = <b>0</b><br><span class="nm cq">q2</span>[2] = (0)(0) + (1)(2) = 0 + 2 = <b>2</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q2</span> = <span class="vec">[0, 2]</span></div></div>
-</div><div class="calc">
-  <div class="ct">Calculating <span class="nm ck">k2</span> (key of Token 2 ("is"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k2</span> = <span class="nm cx">x2</span> × <span class="nm cw">WK<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x2</span> times one column of the matrix)</span><br><span class="nm ck">k2</span>[1] = <span class="nm cx">x2</span>[1]·W[1,1] + <span class="nm cx">x2</span>[2]·W[2,1]<br><span class="nm ck">k2</span>[2] = <span class="nm cx">x2</span>[1]·W[1,2] + <span class="nm cx">x2</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WK<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k2</span>[1] = (0)(1) + (1)(0) = 0 + 0 = <b>0</b><br><span class="nm ck">k2</span>[2] = (0)(1) + (1)(1) = 0 + 1 = <b>1</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k2</span> = <span class="vec">[0, 1]</span></div></div>
-</div><div class="calc">
-  <div class="ct">Calculating <span class="nm cv">v2</span> (value of Token 2 ("is"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cv">v2</span> = <span class="nm cx">x2</span> × <span class="nm cw">WV<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x2</span> times one column of the matrix)</span><br><span class="nm cv">v2</span>[1] = <span class="nm cx">x2</span>[1]·W[1,1] + <span class="nm cx">x2</span>[2]·W[2,1]<br><span class="nm cv">v2</span>[2] = <span class="nm cx">x2</span>[1]·W[1,2] + <span class="nm cx">x2</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WV<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cv">v2</span>[1] = (0)(2) + (1)(0) = 0 + 0 = <b>0</b><br><span class="nm cv">v2</span>[2] = (0)(0) + (1)(3) = 0 + 3 = <b>3</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cv">v2</span> = <span class="vec">[0, 3]</span></div></div>
-</div><h4><span class="sn">Token 3 ("blue")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm cq">q3</span> (query of Token 3 ("blue"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q3</span> = <span class="nm cx">x3</span> × <span class="nm cw">WQ<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x3</span> times one column of the matrix)</span><br><span class="nm cq">q3</span>[1] = <span class="nm cx">x3</span>[1]·W[1,1] + <span class="nm cx">x3</span>[2]·W[2,1]<br><span class="nm cq">q3</span>[2] = <span class="nm cx">x3</span>[1]·W[1,2] + <span class="nm cx">x3</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WQ<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span>[1] = (1)(1) + (1)(0) = 1 + 0 = <b>1</b><br><span class="nm cq">q3</span>[2] = (1)(0) + (1)(2) = 0 + 2 = <b>2</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span></div></div>
-</div><div class="calc">
-  <div class="ct">Calculating <span class="nm ck">k3</span> (key of Token 3 ("blue"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k3</span> = <span class="nm cx">x3</span> × <span class="nm cw">WK<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x3</span> times one column of the matrix)</span><br><span class="nm ck">k3</span>[1] = <span class="nm cx">x3</span>[1]·W[1,1] + <span class="nm cx">x3</span>[2]·W[2,1]<br><span class="nm ck">k3</span>[2] = <span class="nm cx">x3</span>[1]·W[1,2] + <span class="nm cx">x3</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WK<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k3</span>[1] = (1)(1) + (1)(0) = 1 + 0 = <b>1</b><br><span class="nm ck">k3</span>[2] = (1)(1) + (1)(1) = 1 + 1 = <b>2</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k3</span> = <span class="vec">[1, 2]</span></div></div>
-</div><div class="calc">
-  <div class="ct">Calculating <span class="nm cv">v3</span> (value of Token 3 ("blue"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cv">v3</span> = <span class="nm cx">x3</span> × <span class="nm cw">WV<sup>L1</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">x3</span> times one column of the matrix)</span><br><span class="nm cv">v3</span>[1] = <span class="nm cx">x3</span>[1]·W[1,1] + <span class="nm cx">x3</span>[2]·W[2,1]<br><span class="nm cv">v3</span>[2] = <span class="nm cx">x3</span>[1]·W[1,2] + <span class="nm cx">x3</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> <span class='dim'>(from the starting numbers)</span> &nbsp;&nbsp; <span class="nm cw">WV<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cv">v3</span>[1] = (1)(2) + (1)(0) = 2 + 0 = <b>2</b><br><span class="nm cv">v3</span>[2] = (1)(0) + (1)(3) = 0 + 3 = <b>3</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cv">v3</span> = <span class="vec">[2, 3]</span></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q3</span> = <span class="nm cx">x3</span> × <span class="nm cw">WQ<sub>1</sub></span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="nm cx">x3</span> × <span class="nm cw">WK<sub>1</sub></span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="nm cx">x3</span> × <span class="nm cw">WV<sub>1</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> <span class='dim'>(the starting numbers)</span><br><span class="nm cw">WQ<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>2</span></span> &nbsp; <span class="nm cw">WK<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>1</span><span>0</span><span>1</span></span> &nbsp; <span class="nm cw">WV<sub>1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>2</span><span>0</span><span>0</span><span>3</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> = [(1)(1) + (1)(0), (1)(0) + (1)(2)] = <b><span class="vec">[1, 2]</span></b><br><span class="nm ck">k3</span> = [(1)(1) + (1)(0), (1)(1) + (1)(1)] = <b><span class="vec">[1, 2]</span></b><br><span class="nm cv">v3</span> = [(1)(2) + (1)(0), (1)(0) + (1)(3)] = <b><span class="vec">[2, 3]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="vec">[1, 2]</span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span></div></div>
 </div><div class="table-wrap"><table><thead><tr><th>Word</th><th><span class="nm cq">q</span></th><th><span class="nm ck">k</span></th><th><span class="nm cv">v</span></th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[2, 0]</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[0, 2]</span></td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[0, 3]</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[1, 2]</span></td><td><span class="vec">[1, 2]</span></td><td><span class="vec">[2, 3]</span></td></tr></tbody></table></div>
 <p class="next">Next: each word compares its query with the keys of the words it can see.</p>
 </section>
-<section id="s3" class="step" data-label="Step 3 · scores">
-  <div class="step-head"><span class="step-num">Step 3</span><h3>Score: query against each visible key</h3></div>
-  <div class="from"><b>Where we are:</b> every word has q, k, v (Step 2, table at its end). A word may look only at <b>itself and the words before it</b> (this is called a <b>causal</b> model: the future is hidden). So Token 1 sees 1; Token 2 sees 1, 2; Token 3 sees 1, 2, 3.</div>
-<p>The score is a <b>dot product</b> (multiply matching numbers, add them up), then divided by √2. Why √2? The vectors have 2 numbers (d = 2), and dividing by √d stops the scores from getting too big as vectors get longer. We do this in <b>every</b> layer.</p><h4><span class="sn">Token 1 ("sky")</span> looks at Token 1</h4>
-<div class="calc">
-  <div class="ct">Calculating score(1→1): how much Token 1 ("sky") cares about Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(1→1) = (<span class="nm cq">q1</span> · <span class="nm ck">k1</span>) ÷ √2 = (<span class="nm cq">q1</span>[1]·<span class="nm ck">k1</span>[1] + <span class="nm cq">q1</span>[2]·<span class="nm ck">k1</span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; <span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q1</span> · <span class="nm ck">k1</span> = (1)(1) + (0)(1) = 1 + 0 = 1<br>score(1→1) = 1 ÷ 1.414 = <b>0.707</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(1→1) = 0.707</div></div>
-</div><h4><span class="sn">Token 2 ("is")</span> looks at Tokens 1–2</h4>
-<div class="calc">
-  <div class="ct">Calculating score(2→1): how much Token 2 ("is") cares about Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(2→1) = (<span class="nm cq">q2</span> · <span class="nm ck">k1</span>) ÷ √2 = (<span class="nm cq">q2</span>[1]·<span class="nm ck">k1</span>[1] + <span class="nm cq">q2</span>[2]·<span class="nm ck">k1</span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q2</span> = <span class="vec">[0, 2]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; <span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q2</span> · <span class="nm ck">k1</span> = (0)(1) + (2)(1) = 0 + 2 = 2<br>score(2→1) = 2 ÷ 1.414 = <b>1.414</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(2→1) = 1.414</div></div>
+<section id="s3" class="step" data-label="Step 3 · attention scores">
+  <div class="step-head"><span class="step-num">Step 3</span><h3>Attention scores: each query against the visible keys</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>attention score = <span class="nm cq">q</span> · <span class="nm ck">k</span> ÷ √2<br><span class='dim'>q · k is a dot product: one word's query against another word's key</span></div></div>
+  <div class="from"><b>Where we are:</b> every word has q, k, v from Step 2. A word looks only at <b>itself and the words before it</b> (a <b>causal</b> model: the future is hidden).</div>
+<p>Why ÷ √2? Each vector has 2 numbers, and dividing by √(that count) keeps scores from growing too big. Every layer does this. <span class="dim">(The Gemini PDF skipped it in Layer 1, so from Token 3 onwards our numbers differ slightly from the PDF; the answer is still “today”.)</span></p><div class="calc">
+  <div class="ct">Token 1 ("sky"): sees only itself</div>
+  <div class="cr"><span class="lab">Formula</span><div>score = <span class="nm cq">q1</span> · k ÷ √2, &nbsp;for k = <span class="nm ck">k1</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(Step 2)</span><br><span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> <span class='dim'>(Step 2)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q1</span> · <span class="nm ck">k1</span> = (1)(1) + (0)(1) = 1, &nbsp;so score = 1 ÷ 1.414 = <b>0.707</b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention scores = <span class="vec">[0.707]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating score(2→2): how much Token 2 ("is") cares about Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(2→2) = (<span class="nm cq">q2</span> · <span class="nm ck">k2</span>) ÷ √2 = (<span class="nm cq">q2</span>[1]·<span class="nm ck">k2</span>[1] + <span class="nm cq">q2</span>[2]·<span class="nm ck">k2</span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q2</span> = <span class="vec">[0, 2]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q2</span> · <span class="nm ck">k2</span> = (0)(0) + (2)(1) = 0 + 2 = 2<br>score(2→2) = 2 ÷ 1.414 = <b>1.414</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(2→2) = 1.414</div></div>
-</div><h4><span class="sn">Token 3 ("blue")</span> looks at Tokens 1–3</h4>
-<div class="calc">
-  <div class="ct">Calculating score(3→1): how much Token 3 ("blue") cares about Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(3→1) = (<span class="nm cq">q3</span> · <span class="nm ck">k1</span>) ÷ √2 = (<span class="nm cq">q3</span>[1]·<span class="nm ck">k1</span>[1] + <span class="nm cq">q3</span>[2]·<span class="nm ck">k1</span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; <span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k1</span> = (1)(1) + (2)(1) = 1 + 2 = 3<br>score(3→1) = 3 ÷ 1.414 = <b>2.122</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(3→1) = 2.122</div></div>
+  <div class="ct">Token 2 ("is"): sees Tokens 1–2</div>
+  <div class="cr"><span class="lab">Formula</span><div>score = <span class="nm cq">q2</span> · k ÷ √2, &nbsp;for k = <span class="nm ck">k1</span>, <span class="nm ck">k2</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q2</span> = <span class="vec">[0, 2]</span> <span class='dim'>(Step 2)</span><br><span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(Step 2)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q2</span> · <span class="nm ck">k1</span> = (0)(1) + (2)(1) = 2, &nbsp;so score = 2 ÷ 1.414 = <b>1.414</b><br><span class="nm cq">q2</span> · <span class="nm ck">k2</span> = (0)(0) + (2)(1) = 2, &nbsp;so score = 2 ÷ 1.414 = <b>1.414</b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention scores = <span class="vec">[1.414, 1.414]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating score(3→2): how much Token 3 ("blue") cares about Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(3→2) = (<span class="nm cq">q3</span> · <span class="nm ck">k2</span>) ÷ √2 = (<span class="nm cq">q3</span>[1]·<span class="nm ck">k2</span>[1] + <span class="nm cq">q3</span>[2]·<span class="nm ck">k2</span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k2</span> = (1)(0) + (2)(1) = 0 + 2 = 2<br>score(3→2) = 2 ÷ 1.414 = <b>1.414</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(3→2) = 1.414</div></div>
-</div><div class="calc">
-  <div class="ct">Calculating score(3→3): how much Token 3 ("blue") cares about Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(3→3) = (<span class="nm cq">q3</span> · <span class="nm ck">k3</span>) ÷ √2 = (<span class="nm cq">q3</span>[1]·<span class="nm ck">k3</span>[1] + <span class="nm cq">q3</span>[2]·<span class="nm ck">k3</span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="vec">[1, 2]</span> <span class='dim'>(Step 2)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k3</span> = (1)(1) + (2)(2) = 1 + 4 = 5<br>score(3→3) = 5 ÷ 1.414 = <b>3.536</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(3→3) = 3.536</div></div>
+  <div class="ct">Token 3 ("blue"): sees Tokens 1–3</div>
+  <div class="cr"><span class="lab">Formula</span><div>score = <span class="nm cq">q3</span> · k ÷ √2, &nbsp;for k = <span class="nm ck">k1</span>, <span class="nm ck">k2</span>, <span class="nm ck">k3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span> <span class='dim'>(Step 2)</span><br><span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> &nbsp; <span class="nm ck">k3</span> = <span class="vec">[1, 2]</span> <span class='dim'>(Step 2)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k1</span> = (1)(1) + (2)(1) = 3, &nbsp;so score = 3 ÷ 1.414 = <b>2.122</b><br><span class="nm cq">q3</span> · <span class="nm ck">k2</span> = (1)(0) + (2)(1) = 2, &nbsp;so score = 2 ÷ 1.414 = <b>1.414</b><br><span class="nm cq">q3</span> · <span class="nm ck">k3</span> = (1)(1) + (2)(2) = 5, &nbsp;so score = 5 ÷ 1.414 = <b>3.536</b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention scores = <span class="vec">[2.122, 1.414, 3.536]</span></div></div>
 </div>
 <p class="next">Next: turn the scores into percentages.</p>
 </section>
-<section id="s4" class="step" data-label="Step 4 · softmax">
-  <div class="step-head"><span class="step-num">Step 4</span><h3>Softmax: scores become percentages</h3></div>
-  <div class="from"><b>Where we are:</b> scores from Step 3: Token 1: <span class="vec">[0.707]</span>; Token 2: <span class="vec">[1.414, 1.414]</span>; Token 3: <span class="vec">[2.122, 1.414, 3.536]</span>.</div>
-<p><b>Softmax</b> turns a list of scores into weights that are all positive and add up to 1. Raise e (≈ 2.718) to each score, then divide each by their sum. A bigger score gets a bigger share.</p><h4><span class="sn">Token 1 ("sky")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating the weight for Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div>weight(1→j) = e<sup>score(1→j)</sup> ÷ (sum of e<sup>score</sup> over every word Token 1 ("sky") can see)</div></div>
-  <div class="cr"><span class="lab">Values</span><div>score(1→1) = 0.707 <span class='dim'>(from Step 3)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">Only one word is visible, so the sum has one term: weight(1→1) = e<sup>0.707</sup> ÷ e<sup>0.707</sup> = <b>1</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>weight(1→1) = 1 <span class='dim'>(100% on itself; the score's size does not matter)</span></div></div>
-</div><h4><span class="sn">Token 2 ("is")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating the weights for Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div>weight(2→j) = e<sup>score(2→j)</sup> ÷ (e<sup>score(2→1)</sup> + … + e<sup>score(2→2)</sup>)</div></div>
-  <div class="cr"><span class="lab">Values</span><div>score(2→1), score(2→2) = 1.414, 1.414 <span class='dim'>(from Step 3)</span> &nbsp;&nbsp; e = 2.71828…</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>1.414</sup> = 4.112<br>e<sup>1.414</sup> = 4.112<br>sum = 4.112 + 4.112 = 8.224<br>weight(2→1) = 4.112 ÷ 8.224 = <b>0.5</b><br>weight(2→2) = 4.112 ÷ 8.224 = <b>0.5</b><br><span class='dim'>check: 0.5 + 0.5 = 1 ≈ 1 ✓</span></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>weights = <span class="vec">[0.5, 0.5]</span></div></div>
-</div><h4><span class="sn">Token 3 ("blue")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating the weights for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div>weight(3→j) = e<sup>score(3→j)</sup> ÷ (e<sup>score(3→1)</sup> + … + e<sup>score(3→3)</sup>)</div></div>
-  <div class="cr"><span class="lab">Values</span><div>score(3→1), score(3→2), score(3→3) = 2.122, 1.414, 3.536 <span class='dim'>(from Step 3)</span> &nbsp;&nbsp; e = 2.71828…</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>2.122</sup> = 8.348<br>e<sup>1.414</sup> = 4.112<br>e<sup>3.536</sup> = 34.329<br>sum = 8.348 + 4.112 + 34.329 = 46.789<br>weight(3→1) = 8.348 ÷ 46.789 = <b>0.1784</b><br>weight(3→2) = 4.112 ÷ 46.789 = <b>0.0879</b><br>weight(3→3) = 34.329 ÷ 46.789 = <b>0.7337</b><br><span class='dim'>check: 0.1784 + 0.0879 + 0.7337 = 1 ≈ 1 ✓</span></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>weights = <span class="vec">[0.1784, 0.0879, 0.7337]</span></div></div>
+<section id="s4" class="step" data-label="Step 4 · attention weights">
+  <div class="step-head"><span class="step-num">Step 4</span><h3>Attention weights: softmax turns scores into percentages</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>attention weight = e<sup>score</sup> ÷ Σ e<sup>score</sup><br><span class='dim'>Σ = add up over every word this word can see; the weights add up to 1</span></div></div>
+  <div class="from"><b>Where we are:</b> the scores from Step 3.</div>
+<p><b>Softmax</b> turns scores into weights that add up to 1. A bigger score gets a bigger share.</p><div class="calc">
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div>weight = e<sup>score</sup> ÷ Σ e<sup>score</sup></div></div>
+  <div class="cr"><span class="lab">Values</span><div>scores = <span class="vec">[0.707]</span> <span class='dim'>(Step 3)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">only one score, so e<sup>0.707</sup> ÷ e<sup>0.707</sup> = <b>1</b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention weights = <span class="vec">[1]</span></div></div>
+</div><div class="calc">
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div>weight = e<sup>score</sup> ÷ Σ e<sup>score</sup></div></div>
+  <div class="cr"><span class="lab">Values</span><div>scores = <span class="vec">[1.414, 1.414]</span> <span class='dim'>(Step 3)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>score</sup>: e<sup>1.414</sup> = 4.112, &nbsp;e<sup>1.414</sup> = 4.112<br>Σ = 4.112 + 4.112 = 8.224<br>weights = [4.112 ÷ 8.224, 4.112 ÷ 8.224] = <b><span class="vec">[0.5, 0.5]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention weights = <span class="vec">[0.5, 0.5]</span> <span class='dim'>(add up to 1)</span></div></div>
+</div><div class="calc">
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div>weight = e<sup>score</sup> ÷ Σ e<sup>score</sup></div></div>
+  <div class="cr"><span class="lab">Values</span><div>scores = <span class="vec">[2.122, 1.414, 3.536]</span> <span class='dim'>(Step 3)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>score</sup>: e<sup>2.122</sup> = 8.348, &nbsp;e<sup>1.414</sup> = 4.112, &nbsp;e<sup>3.536</sup> = 34.329<br>Σ = 8.348 + 4.112 + 34.329 = 46.789<br>weights = [8.348 ÷ 46.789, 4.112 ÷ 46.789, 34.329 ÷ 46.789] = <b><span class="vec">[0.1784, 0.0879, 0.7337]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention weights = <span class="vec">[0.1784, 0.0879, 0.7337]</span> <span class='dim'>(add up to 1)</span></div></div>
 </div>
 <p class="next">Next: use these weights to blend the value vectors.</p>
 </section>
-<section id="s5" class="step" data-label="Step 5 · attention output">
-  <div class="step-head"><span class="step-num">Step 5</span><h3>Blend the values</h3></div>
-  <div class="from"><b>Where we are:</b> weights from Step 4 (Token 1: <span class="vec">[1]</span>, Token 2: <span class="vec">[0.5, 0.5]</span>, Token 3: <span class="vec">[0.1784, 0.0879, 0.7337]</span>); values from Step 2: v1 = <span class="vec">[2, 0]</span>, v2 = <span class="vec">[0, 3]</span>, v3 = <span class="vec">[2, 3]</span>.</div>
-<p>The <b>attention output</b> is a weighted average of the value vectors. This is the only step where information moves <b>between</b> words.</p><h4><span class="sn">Token 1 ("sky")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm ca">attn1</span>, the blend for Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn1</span> = weight(1→1)·<span class="nm cv">v1</span> &nbsp;<span class='dim'>(done one number at a time: first numbers together, then second numbers)</span></div></div>
+<section id="s5" class="step" data-label="Step 5 · attention">
+  <div class="step-head"><span class="step-num">Step 5</span><h3>Attention: weighted sum of the values</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>attention <span class="nm ca">attn</span> = Σ weight × <span class="nm cv">v</span><br><span class='dim'>multiply each visible word's value by its weight, then add them up</span></div></div>
+  <div class="from"><b>Where we are:</b> the weights from Step 4 and the values v from Step 2.</div>
+<p>The <b>attention output</b> is a weighted average of the value vectors. This is the only step where information moves <b>between</b> words.</p><div class="calc">
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn1</span> = Σ weight × v = 1 × <span class="nm cv">v1</span></div></div>
   <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[1]</span> <span class='dim'>(Step 4)</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> <span class='dim'>(Step 2)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">attn1[1] = (1)(2) = 2 = <b>2</b><br>attn1[2] = (1)(0) = 0 = <b>0</b></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ca">attn1</span> = 1 × <span class="vec">[2, 0]</span> = <b><span class="vec">[2, 0]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn1</span> = <span class="vec">[2, 0]</span></div></div>
-</div><h4><span class="sn">Token 2 ("is")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm ca">attn2</span>, the blend for Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn2</span> = weight(2→1)·<span class="nm cv">v1</span> + weight(2→2)·<span class="nm cv">v2</span> &nbsp;<span class='dim'>(done one number at a time: first numbers together, then second numbers)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.5, 0.5]</span> <span class='dim'>(Step 4)</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp;&nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> <span class='dim'>(Step 2)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">attn2[1] = (0.5)(2) + (0.5)(0) = 1 + 0 = <b>1</b><br>attn2[2] = (0.5)(0) + (0.5)(3) = 0 + 1.5 = <b>1.5</b></div></div>
+</div><div class="calc">
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn2</span> = Σ weight × v = 0.5 × <span class="nm cv">v1</span> + 0.5 × <span class="nm cv">v2</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.5, 0.5]</span> <span class='dim'>(Step 4)</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> <span class='dim'>(Step 2)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ca">attn2</span> = 0.5 × <span class="vec">[2, 0]</span> + 0.5 × <span class="vec">[0, 3]</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="vec">[1, 0]</span> + <span class="vec">[0, 1.5]</span> = <b><span class="vec">[1, 1.5]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn2</span> = <span class="vec">[1, 1.5]</span></div></div>
-</div><h4><span class="sn">Token 3 ("blue")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm ca">attn3</span>, the blend for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn3</span> = weight(3→1)·<span class="nm cv">v1</span> + weight(3→2)·<span class="nm cv">v2</span> + weight(3→3)·<span class="nm cv">v3</span> &nbsp;<span class='dim'>(done one number at a time: first numbers together, then second numbers)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.1784, 0.0879, 0.7337]</span> <span class='dim'>(Step 4)</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp;&nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span> <span class='dim'>(Step 2)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">attn3[1] = (0.1784)(2) + (0.0879)(0) + (0.7337)(2) = 0.357 + 0 + 1.467 = <b>1.824</b><br>attn3[2] = (0.1784)(0) + (0.0879)(3) + (0.7337)(3) = 0 + 0.264 + 2.201 = <b>2.465</b></div></div>
+</div><div class="calc">
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn3</span> = Σ weight × v = 0.1784 × <span class="nm cv">v1</span> + 0.0879 × <span class="nm cv">v2</span> + 0.7337 × <span class="nm cv">v3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.1784, 0.0879, 0.7337]</span> <span class='dim'>(Step 4)</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> &nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span> <span class='dim'>(Step 2)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ca">attn3</span> = 0.1784 × <span class="vec">[2, 0]</span> + 0.0879 × <span class="vec">[0, 3]</span> + 0.7337 × <span class="vec">[2, 3]</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="vec">[0.357, 0]</span> + <span class="vec">[0, 0.264]</span> + <span class="vec">[1.467, 2.201]</span> = <b><span class="vec">[1.824, 2.465]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn3</span> = <span class="vec">[1.824, 2.465]</span></div></div>
 </div><div class="card key"><p>Look at <span class="nm ca">attn2</span> = <span class="vec">[1, 1.5]</span>: its first number came from v1, the value of “sky”. So “sky” is now blended into Token 2.</p></div>
 <p class="next">Next: add each word's own input back.</p>
 </section>
 <section id="s6" class="step" data-label="Step 6 · residual 1">
   <div class="step-head"><span class="step-num">Step 6</span><h3>Residual 1: add the input back</h3></div>
-  <div class="from"><b>Where we are:</b> attention outputs from Step 5: attn1 = <span class="vec">[2, 0]</span>, attn2 = <span class="vec">[1, 1.5]</span>, attn3 = <span class="vec">[1.824, 2.465]</span>. Inputs: x1 = <span class="vec">[1, 0]</span>, x2 = <span class="vec">[0, 1]</span>, x3 = <span class="vec">[1, 1]</span>.</div>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm cx">after<sub>attn</sub></span> = <span class="nm cx">x</span> + <span class="nm ca">attn</span></div></div>
+  <div class="from"><b>Where we are:</b> attn from Step 5, and each word's starting vector x.</div>
 <p>A <b>residual</b> (or “skip”) connection adds the input straight back, so the word's own information is not lost in the blend.</p><div class="calc">
-  <div class="ct">Calculating <span class="nm cx">after_attn1</span> for Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after_attn1</span> = <span class="nm cx">x1</span> + <span class="nm ca">attn1</span> &nbsp;<span class='dim'>(add number by number)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(starting numbers)</span> &nbsp;&nbsp; <span class="nm ca">attn1</span> = <span class="vec">[2, 0]</span> <span class='dim'>(Step 5)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after_attn1</span>[1] = 1 + 2 = <b>3</b><br><span class="nm cx">after_attn1</span>[2] = 0 + 0 = <b>0</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after_attn1</span> = <span class="vec">[3, 0]</span></div></div>
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after<sub>attn</sub>1</span> = <span class="nm cx">x1</span> + <span class="nm ca">attn1</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> <span class='dim'>(starting numbers)</span> &nbsp; <span class="nm ca">attn1</span> = <span class="vec">[2, 0]</span> <span class='dim'>(Step 5)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after<sub>attn</sub>1</span> = [1 + 2, 0 + 0] = <b><span class="vec">[3, 0]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after<sub>attn</sub>1</span> = <span class="vec">[3, 0]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm cx">after_attn2</span> for Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after_attn2</span> = <span class="nm cx">x2</span> + <span class="nm ca">attn2</span> &nbsp;<span class='dim'>(add number by number)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(starting numbers)</span> &nbsp;&nbsp; <span class="nm ca">attn2</span> = <span class="vec">[1, 1.5]</span> <span class='dim'>(Step 5)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after_attn2</span>[1] = 0 + 1 = <b>1</b><br><span class="nm cx">after_attn2</span>[2] = 1 + 1.5 = <b>2.5</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after_attn2</span> = <span class="vec">[1, 2.5]</span></div></div>
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after<sub>attn</sub>2</span> = <span class="nm cx">x2</span> + <span class="nm ca">attn2</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> <span class='dim'>(starting numbers)</span> &nbsp; <span class="nm ca">attn2</span> = <span class="vec">[1, 1.5]</span> <span class='dim'>(Step 5)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after<sub>attn</sub>2</span> = [0 + 1, 1 + 1.5] = <b><span class="vec">[1, 2.5]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after<sub>attn</sub>2</span> = <span class="vec">[1, 2.5]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm cx">after_attn3</span> for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after_attn3</span> = <span class="nm cx">x3</span> + <span class="nm ca">attn3</span> &nbsp;<span class='dim'>(add number by number)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> <span class='dim'>(starting numbers)</span> &nbsp;&nbsp; <span class="nm ca">attn3</span> = <span class="vec">[1.824, 2.465]</span> <span class='dim'>(Step 5)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after_attn3</span>[1] = 1 + 1.824 = <b>2.824</b><br><span class="nm cx">after_attn3</span>[2] = 1 + 2.465 = <b>3.465</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after_attn3</span> = <span class="vec">[2.824, 3.465]</span></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="nm cx">x3</span> + <span class="nm ca">attn3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> <span class='dim'>(starting numbers)</span> &nbsp; <span class="nm ca">attn3</span> = <span class="vec">[1.824, 2.465]</span> <span class='dim'>(Step 5)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after<sub>attn</sub>3</span> = [1 + 1.824, 1 + 2.465] = <b><span class="vec">[2.824, 3.465]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[2.824, 3.465]</span></div></div>
 </div>
 <p class="next">Next: refine each word on its own with the MLP.</p>
 </section>
 <section id="s7" class="step" data-label="Step 7 · MLP">
   <div class="step-head"><span class="step-num">Step 7</span><h3>MLP: refine each word on its own</h3></div>
-  <div class="from"><b>Where we are:</b> after_attn1 = <span class="vec">[3, 0]</span>, after_attn2 = <span class="vec">[1, 2.5]</span>, after_attn3 = <span class="vec">[2.824, 3.465]</span> (Step 6); <span class="nm cw">W_mlp<sup>L1</sup></span> from Step 1.</div>
-<p>The <b>MLP</b> (multi-layer perceptron, a small neural network) works on each word <b>separately</b>; no mixing between words here. In this toy it is two moves: <b>ReLU</b> (set negatives to 0), then multiply by one matrix.</p><h4><span class="sn">Token 1 ("sky")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm cm">mlp1</span> for Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp1</span> = ReLU(<span class="nm cx">after_attn1</span>) × <span class="nm cw">W_mlp<sup>L1</sup></span><br>ReLU: every negative number becomes 0, every other number stays<br>then <span class="nm cm">mlp1</span>[1] = r[1]·W[1,1] + r[2]·W[2,1], &nbsp; <span class="nm cm">mlp1</span>[2] = r[1]·W[1,2] + r[2]·W[2,2] &nbsp;<span class='dim'>(r = the ReLU result)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn1</span> = <span class="vec">[3, 0]</span> <span class='dim'>(Step 6)</span> &nbsp;&nbsp; <span class="nm cw">W_mlp<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[3, 0]</span>) = <span class="vec">[3, 0]</span> <span class='dim'>(no negative numbers, nothing changes)</span><br><span class="nm cm">mlp1</span>[1] = (3)(0.1) + (0)(0) = 0.3 + 0 = <b>0.3</b><br><span class="nm cm">mlp1</span>[2] = (3)(0) + (0)(−0.1) = 0 + 0 = <b>0</b></div></div>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm cm">mlp</span> = ReLU(<span class="nm cx">after<sub>attn</sub></span>) × <span class="nm cw">W<sub>mlp</sub></span></div></div>
+  <div class="from"><b>Where we are:</b> after<sub>attn</sub> from Step 6, and W<sub>mlp,1</sub> from Step 1.</div>
+<p>The <b>MLP</b> (multi-layer perceptron, a small neural network) works on each word <b>separately</b>; no mixing between words here. In this toy it is two moves: <b>ReLU</b> (set negatives to 0), then multiply by one matrix.</p><div class="calc">
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp1</span> = ReLU(<span class="nm cx">after<sub>attn</sub>1</span>) × <span class="nm cw">W<sub>mlp,1</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>1</span> = <span class="vec">[3, 0]</span> <span class='dim'>(Step 6)</span> &nbsp; <span class="nm cw">W<sub>mlp,1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[3, 0]</span>) = <span class="vec">[3, 0]</span> <span class='dim'>(no negatives, nothing changes)</span><br><span class="nm cm">mlp1</span> = <span class="vec">[3, 0]</span> × <span class="nm cw">W<sub>mlp,1</sub></span> = [(3)(0.1) + (0)(0), (3)(0) + (0)(−0.1)] = <b><span class="vec">[0.3, 0]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp1</span> = <span class="vec">[0.3, 0]</span></div></div>
-</div><h4><span class="sn">Token 2 ("is")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm cm">mlp2</span> for Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp2</span> = ReLU(<span class="nm cx">after_attn2</span>) × <span class="nm cw">W_mlp<sup>L1</sup></span><br>ReLU: every negative number becomes 0, every other number stays<br>then <span class="nm cm">mlp2</span>[1] = r[1]·W[1,1] + r[2]·W[2,1], &nbsp; <span class="nm cm">mlp2</span>[2] = r[1]·W[1,2] + r[2]·W[2,2] &nbsp;<span class='dim'>(r = the ReLU result)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn2</span> = <span class="vec">[1, 2.5]</span> <span class='dim'>(Step 6)</span> &nbsp;&nbsp; <span class="nm cw">W_mlp<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[1, 2.5]</span>) = <span class="vec">[1, 2.5]</span> <span class='dim'>(no negative numbers, nothing changes)</span><br><span class="nm cm">mlp2</span>[1] = (1)(0.1) + (2.5)(0) = 0.1 + 0 = <b>0.1</b><br><span class="nm cm">mlp2</span>[2] = (1)(0) + (2.5)(−0.1) = 0 + (−0.25) = <b>−0.25</b></div></div>
+</div><div class="calc">
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp2</span> = ReLU(<span class="nm cx">after<sub>attn</sub>2</span>) × <span class="nm cw">W<sub>mlp,1</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>2</span> = <span class="vec">[1, 2.5]</span> <span class='dim'>(Step 6)</span> &nbsp; <span class="nm cw">W<sub>mlp,1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[1, 2.5]</span>) = <span class="vec">[1, 2.5]</span> <span class='dim'>(no negatives, nothing changes)</span><br><span class="nm cm">mlp2</span> = <span class="vec">[1, 2.5]</span> × <span class="nm cw">W<sub>mlp,1</sub></span> = [(1)(0.1) + (2.5)(0), (1)(0) + (2.5)(−0.1)] = <b><span class="vec">[0.1, −0.25]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp2</span> = <span class="vec">[0.1, −0.25]</span></div></div>
-</div><h4><span class="sn">Token 3 ("blue")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm cm">mlp3</span> for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp3</span> = ReLU(<span class="nm cx">after_attn3</span>) × <span class="nm cw">W_mlp<sup>L1</sup></span><br>ReLU: every negative number becomes 0, every other number stays<br>then <span class="nm cm">mlp3</span>[1] = r[1]·W[1,1] + r[2]·W[2,1], &nbsp; <span class="nm cm">mlp3</span>[2] = r[1]·W[1,2] + r[2]·W[2,2] &nbsp;<span class='dim'>(r = the ReLU result)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn3</span> = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(Step 6)</span> &nbsp;&nbsp; <span class="nm cw">W_mlp<sup>L1</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[2.824, 3.465]</span>) = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(no negative numbers, nothing changes)</span><br><span class="nm cm">mlp3</span>[1] = (2.824)(0.1) + (3.465)(0) = 0.282 + 0 = <b>0.282</b><br><span class="nm cm">mlp3</span>[2] = (2.824)(0) + (3.465)(−0.1) = 0 + (−0.347) = <b>−0.347</b></div></div>
+</div><div class="calc">
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp3</span> = ReLU(<span class="nm cx">after<sub>attn</sub>3</span>) × <span class="nm cw">W<sub>mlp,1</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(Step 6)</span> &nbsp; <span class="nm cw">W<sub>mlp,1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[2.824, 3.465]</span>) = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(no negatives, nothing changes)</span><br><span class="nm cm">mlp3</span> = <span class="vec">[2.824, 3.465]</span> × <span class="nm cw">W<sub>mlp,1</sub></span> = [(2.824)(0.1) + (3.465)(0), (2.824)(0) + (3.465)(−0.1)] = <b><span class="vec">[0.282, −0.347]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp3</span> = <span class="vec">[0.282, −0.347]</span></div></div>
 </div>
 <p class="next">Next: add the MLP result back to get the layer's output.</p>
 </section>
 <section id="s8" class="step" data-label="Step 8 · residual 2 → h">
   <div class="step-head"><span class="step-num">Step 8</span><h3>Residual 2: Layer 1's output h1, h2, h3</h3></div>
-  <div class="from"><b>Where we are:</b> after_attn from Step 6 and mlp from Step 7: mlp1 = <span class="vec">[0.3, 0]</span>, mlp2 = <span class="vec">[0.1, −0.25]</span>, mlp3 = <span class="vec">[0.282, −0.347]</span>.</div>
-<p>The second residual adds the MLP result back onto after_attn. What comes out is the <b>output of Layer 1</b>, called h.</p><div class="calc">
-  <div class="ct">Calculating <span class="nm co">h1</span> for Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">h1</span> = <span class="nm cx">after_attn1</span> + <span class="nm cm">mlp1</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn1</span> = <span class="vec">[3, 0]</span> <span class='dim'>(Step 6)</span> &nbsp;&nbsp; <span class="nm cm">mlp1</span> = <span class="vec">[0.3, 0]</span> <span class='dim'>(Step 7)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h1</span>[1] = 3 + 0.3 = <b>3.3</b><br><span class="nm co">h1</span>[2] = 0 + 0 = <b>0</b></div></div>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm co">h</span> = <span class="nm cx">after<sub>attn</sub></span> + <span class="nm cm">mlp</span></div></div>
+  <div class="from"><b>Where we are:</b> after<sub>attn</sub> from Step 6 and mlp from Step 7.</div>
+<p>The second residual adds the MLP result back onto after<sub>attn</sub>. What comes out is the <b>output of Layer 1</b>, called h.</p><div class="calc">
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">h1</span> = <span class="nm cx">after<sub>attn</sub>1</span> + <span class="nm cm">mlp1</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>1</span> = <span class="vec">[3, 0]</span> <span class='dim'>(Step 6)</span> &nbsp; <span class="nm cm">mlp1</span> = <span class="vec">[0.3, 0]</span> <span class='dim'>(Step 7)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h1</span> = [3 + 0.3, 0 + 0] = <b><span class="vec">[3.3, 0]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm co">h1</span> = <span class="vec">[3.3, 0]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm co">h2</span> for Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">h2</span> = <span class="nm cx">after_attn2</span> + <span class="nm cm">mlp2</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn2</span> = <span class="vec">[1, 2.5]</span> <span class='dim'>(Step 6)</span> &nbsp;&nbsp; <span class="nm cm">mlp2</span> = <span class="vec">[0.1, −0.25]</span> <span class='dim'>(Step 7)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h2</span>[1] = 1 + 0.1 = <b>1.1</b><br><span class="nm co">h2</span>[2] = 2.5 + (−0.25) = <b>2.25</b></div></div>
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">h2</span> = <span class="nm cx">after<sub>attn</sub>2</span> + <span class="nm cm">mlp2</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>2</span> = <span class="vec">[1, 2.5]</span> <span class='dim'>(Step 6)</span> &nbsp; <span class="nm cm">mlp2</span> = <span class="vec">[0.1, −0.25]</span> <span class='dim'>(Step 7)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h2</span> = [1 + 0.1, 2.5 + (−0.25)] = <b><span class="vec">[1.1, 2.25]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm co">h2</span> = <span class="vec">[1.1, 2.25]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm co">h3</span> for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">h3</span> = <span class="nm cx">after_attn3</span> + <span class="nm cm">mlp3</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn3</span> = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(Step 6)</span> &nbsp;&nbsp; <span class="nm cm">mlp3</span> = <span class="vec">[0.282, −0.347]</span> <span class='dim'>(Step 7)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h3</span>[1] = 2.824 + 0.282 = <b>3.106</b><br><span class="nm co">h3</span>[2] = 3.465 + (−0.347) = <b>3.118</b></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">h3</span> = <span class="nm cx">after<sub>attn</sub>3</span> + <span class="nm cm">mlp3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(Step 6)</span> &nbsp; <span class="nm cm">mlp3</span> = <span class="vec">[0.282, −0.347]</span> <span class='dim'>(Step 7)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h3</span> = [2.824 + 0.282, 3.465 + (−0.347)] = <b><span class="vec">[3.106, 3.118]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm co">h3</span> = <span class="vec">[3.106, 3.118]</span></div></div>
-</div><div class="table-wrap"><table><thead><tr><th>Word</th><th>x (input)</th><th>attn</th><th>after_attn</th><th>mlp</th><th>h (output)</th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[2, 0]</span></td><td><span class="vec">[3, 0]</span></td><td><span class="vec">[0.3, 0]</span></td><td><b><span class="vec">[3.3, 0]</span></b></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[1, 1.5]</span></td><td><span class="vec">[1, 2.5]</span></td><td><span class="vec">[0.1, −0.25]</span></td><td><b><span class="vec">[1.1, 2.25]</span></b></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[1.824, 2.465]</span></td><td><span class="vec">[2.824, 3.465]</span></td><td><span class="vec">[0.282, −0.347]</span></td><td><b><span class="vec">[3.106, 3.118]</span></b></td></tr></tbody></table></div>
+</div><div class="table-wrap"><table><thead><tr><th>Word</th><th>x (input)</th><th>attn</th><th>after<sub>attn</sub></th><th>mlp</th><th>h (output)</th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[2, 0]</span></td><td><span class="vec">[3, 0]</span></td><td><span class="vec">[0.3, 0]</span></td><td><b><span class="vec">[3.3, 0]</span></b></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[1, 1.5]</span></td><td><span class="vec">[1, 2.5]</span></td><td><span class="vec">[0.1, −0.25]</span></td><td><b><span class="vec">[1.1, 2.25]</span></b></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[1.824, 2.465]</span></td><td><span class="vec">[2.824, 3.465]</span></td><td><span class="vec">[0.282, −0.347]</span></td><td><b><span class="vec">[3.106, 3.118]</span></b></td></tr></tbody></table></div>
 <p class="next">Next: Layer 2 takes h1, h2, h3 as its inputs.</p>
 </section>
-<section id="layer2" class="part" data-label="Layer 2"><h2>Layer 2: only the last word finishes</h2><p>Layer 2 runs the same recipe, with its own weights, on h1, h2, h3. Because it is the <b>last</b> layer and we only predict the word after Token 3, only Token 3 needs to finish. Tokens 1 and 2 still matter: they supply keys and values for Token 3 to read. Every Layer 2 vector carries a small <sup>L2</sup> so it cannot be mixed up with Layer 1.</p></section>
+<section id="layer2" class="part" data-label="Layer 2"><h2>Layer 2: only the last word finishes</h2><p>Layer 2 runs the same recipe, with its own weights, on h1, h2, h3. Because it is the <b>last</b> layer and we only predict the word after Token 3, only Token 3 needs to finish. Tokens 1 and 2 still matter: they supply keys and values for Token 3 to read. From here on, q, k, v, attn, after<sub>attn</sub> and mlp mean <b>Layer 2’s</b> vectors, made from h1, h2, h3.</p></section>
 <section id="s9" class="step" data-label="Step 9 · Layer 2 inputs">
   <div class="step-head"><span class="step-num">Step 9</span><h3>Where Layer 2's inputs come from</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>Layer 2 input = <span class="nm co">h</span> &nbsp;<span class='dim'>(Layer 1's output)</span></div></div>
   <div class="from"><b>Where we are:</b> Layer 1 is finished. Its outputs (Step 8) are h1 = <span class="vec">[3.3, 0]</span>, h2 = <span class="vec">[1.1, 2.25]</span>, h3 = <span class="vec">[3.106, 3.118]</span>.</div>
 <p>Layer 2 treats h exactly as Layer 1 treated x. The table shows what each word becomes in Layer 2, and which pieces we actually need.</p>
-<div class="table-wrap"><table><thead><tr><th>Word</th><th>Input to Layer 2</th><th>From</th><th>Need</th><th>Can skip</th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[3.3, 0]</span></td><td>Step 8</td><td><span class="nm ck">k1<sup>L2</sup></span>, <span class="nm cv">v1<sup>L2</sup></span></td><td><span class="nm cq">q1<sup>L2</sup></span> <span class='dim'>(nobody would read its result)</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[1.1, 2.25]</span></td><td>Step 8</td><td><span class="nm ck">k2<sup>L2</sup></span>, <span class="nm cv">v2<sup>L2</sup></span></td><td><span class="nm cq">q2<sup>L2</sup></span> <span class='dim'>(same reason)</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[3.106, 3.118]</span></td><td>Step 8</td><td><span class="nm cq">q3<sup>L2</sup></span>, <span class="nm ck">k3<sup>L2</sup></span>, <span class="nm cv">v3<sup>L2</sup></span></td><td>nothing</td></tr></tbody></table></div>
-<p><b>Why we can skip q1<sup>L2</sup> and q2<sup>L2</sup>:</b> a query is only used to make that word's own new output. Tokens 1 and 2's Layer 2 outputs would only feed a Layer 3 (there is none) or predict the word after “sky” or after “is” (we don't want that). So we leave them out.</p>
+<div class="table-wrap"><table><thead><tr><th>Word</th><th>Input to Layer 2</th><th>From</th><th>Need</th><th>Can skip</th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[3.3, 0]</span></td><td>Step 8</td><td><span class="nm ck">k1</span>, <span class="nm cv">v1</span></td><td><span class="nm cq">q1</span> <span class='dim'>(nobody would read its result)</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[1.1, 2.25]</span></td><td>Step 8</td><td><span class="nm ck">k2</span>, <span class="nm cv">v2</span></td><td><span class="nm cq">q2</span> <span class='dim'>(same reason)</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[3.106, 3.118]</span></td><td>Step 8</td><td><span class="nm cq">q3</span>, <span class="nm ck">k3</span>, <span class="nm cv">v3</span></td><td>nothing</td></tr></tbody></table></div>
+<p><b>Why we can skip q1 and q2:</b> a query is only used to make that word's own new output. Tokens 1 and 2's Layer 2 outputs would only feed a Layer 3 (there is none) or predict the word after “sky” or after “is” (we don't want that). So we leave them out.</p>
 <p>Layer 2's weights:</p>
 <div class="wgrid">
-  <div><span class="nm cw">WQ<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span><div class="dim small">copies the vector unchanged</div></div>
-  <div><span class="nm cw">WK<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span><div class="dim small">swaps the two numbers</div></div>
-  <div><span class="nm cw">WV<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span><div class="dim small">copies the vector unchanged</div></div>
-  <div><span class="nm cw">W_mlp<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.05</span><span>0</span><span>0</span><span>0.05</span></span><div class="dim small">used in Step 15</div></div>
+  <div><span class="nm cw">WQ<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span><div class="dim small">copies the vector unchanged</div></div>
+  <div><span class="nm cw">WK<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span><div class="dim small">swaps the two numbers</div></div>
+  <div><span class="nm cw">WV<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span><div class="dim small">copies the vector unchanged</div></div>
+  <div><span class="nm cw">W<sub>mlp,2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.05</span><span>0</span><span>0</span><span>0.05</span></span><div class="dim small">used in Step 15</div></div>
 </div>
 <p class="next">Next: make the Layer 2 vectors from h1, h2, h3.</p>
 </section>
 <section id="s10" class="step" data-label="Step 10 · q, k, v (L2)">
   <div class="step-head"><span class="step-num">Step 10</span><h3>Make Layer 2's q3, and k, v for every word</h3></div>
-  <div class="from"><b>Where we are:</b> h1 = <span class="vec">[3.3, 0]</span>, h2 = <span class="vec">[1.1, 2.25]</span>, h3 = <span class="vec">[3.106, 3.118]</span> (Step 8); Layer 2 weights from Step 9.</div>
-<h4><span class="sn">Token 1 ("sky")</span></h4>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm cq">q</span> = <span class="nm cx">h</span> × <span class="nm cw">WQ</span> &nbsp;&nbsp; <span class="nm ck">k</span> = <span class="nm cx">h</span> × <span class="nm cw">WK</span> &nbsp;&nbsp; <span class="nm cv">v</span> = <span class="nm cx">h</span> × <span class="nm cw">WV</span><br><span class='dim'>h = the word's output from Layer 1</span></div></div>
+  <div class="from"><b>Where we are:</b> h1, h2, h3 from Step 8, and Layer 2's weights from Step 9.</div>
 <div class="calc">
-  <div class="ct">Calculating <span class="nm ck">k1<sup>L2</sup></span> (key of Token 1 ("sky"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k1<sup>L2</sup></span> = <span class="nm cx">h1</span> × <span class="nm cw">WK<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h1</span> times one column of the matrix)</span><br><span class="nm ck">k1<sup>L2</sup></span>[1] = <span class="nm cx">h1</span>[1]·W[1,1] + <span class="nm cx">h1</span>[2]·W[2,1]<br><span class="nm ck">k1<sup>L2</sup></span>[2] = <span class="nm cx">h1</span>[1]·W[1,2] + <span class="nm cx">h1</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h1</span> = <span class="vec">[3.3, 0]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WK<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k1<sup>L2</sup></span>[1] = (3.3)(0) + (0)(1) = 0 + 0 = <b>0</b><br><span class="nm ck">k1<sup>L2</sup></span>[2] = (3.3)(1) + (0)(0) = 3.3 + 0 = <b>3.3</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k1<sup>L2</sup></span> = <span class="vec">[0, 3.3]</span></div></div>
+  <div class="ct">Token 1 ("sky")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k1</span> = <span class="nm cx">h1</span> × <span class="nm cw">WK<sub>2</sub></span> &nbsp;&nbsp; <span class="nm cv">v1</span> = <span class="nm cx">h1</span> × <span class="nm cw">WV<sub>2</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h1</span> = <span class="vec">[3.3, 0]</span> <span class='dim'>(Step 8)</span><br><span class="nm cw">WK<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span> &nbsp; <span class="nm cw">WV<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k1</span> = [(3.3)(0) + (0)(1), (3.3)(1) + (0)(0)] = <b><span class="vec">[0, 3.3]</span></b><br><span class="nm cv">v1</span> = [(3.3)(1) + (0)(0), (3.3)(0) + (0)(1)] = <b><span class="vec">[3.3, 0]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k1</span> = <span class="vec">[0, 3.3]</span> &nbsp;&nbsp; <span class="nm cv">v1</span> = <span class="vec">[3.3, 0]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm cv">v1<sup>L2</sup></span> (value of Token 1 ("sky"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cv">v1<sup>L2</sup></span> = <span class="nm cx">h1</span> × <span class="nm cw">WV<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h1</span> times one column of the matrix)</span><br><span class="nm cv">v1<sup>L2</sup></span>[1] = <span class="nm cx">h1</span>[1]·W[1,1] + <span class="nm cx">h1</span>[2]·W[2,1]<br><span class="nm cv">v1<sup>L2</sup></span>[2] = <span class="nm cx">h1</span>[1]·W[1,2] + <span class="nm cx">h1</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h1</span> = <span class="vec">[3.3, 0]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WV<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cv">v1<sup>L2</sup></span>[1] = (3.3)(1) + (0)(0) = 3.3 + 0 = <b>3.3</b><br><span class="nm cv">v1<sup>L2</sup></span>[2] = (3.3)(0) + (0)(1) = 0 + 0 = <b>0</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cv">v1<sup>L2</sup></span> = <span class="vec">[3.3, 0]</span></div></div>
-</div><h4><span class="sn">Token 2 ("is")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm ck">k2<sup>L2</sup></span> (key of Token 2 ("is"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k2<sup>L2</sup></span> = <span class="nm cx">h2</span> × <span class="nm cw">WK<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h2</span> times one column of the matrix)</span><br><span class="nm ck">k2<sup>L2</sup></span>[1] = <span class="nm cx">h2</span>[1]·W[1,1] + <span class="nm cx">h2</span>[2]·W[2,1]<br><span class="nm ck">k2<sup>L2</sup></span>[2] = <span class="nm cx">h2</span>[1]·W[1,2] + <span class="nm cx">h2</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h2</span> = <span class="vec">[1.1, 2.25]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WK<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k2<sup>L2</sup></span>[1] = (1.1)(0) + (2.25)(1) = 0 + 2.25 = <b>2.25</b><br><span class="nm ck">k2<sup>L2</sup></span>[2] = (1.1)(1) + (2.25)(0) = 1.1 + 0 = <b>1.1</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k2<sup>L2</sup></span> = <span class="vec">[2.25, 1.1]</span></div></div>
+  <div class="ct">Token 2 ("is")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k2</span> = <span class="nm cx">h2</span> × <span class="nm cw">WK<sub>2</sub></span> &nbsp;&nbsp; <span class="nm cv">v2</span> = <span class="nm cx">h2</span> × <span class="nm cw">WV<sub>2</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h2</span> = <span class="vec">[1.1, 2.25]</span> <span class='dim'>(Step 8)</span><br><span class="nm cw">WK<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span> &nbsp; <span class="nm cw">WV<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k2</span> = [(1.1)(0) + (2.25)(1), (1.1)(1) + (2.25)(0)] = <b><span class="vec">[2.25, 1.1]</span></b><br><span class="nm cv">v2</span> = [(1.1)(1) + (2.25)(0), (1.1)(0) + (2.25)(1)] = <b><span class="vec">[1.1, 2.25]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k2</span> = <span class="vec">[2.25, 1.1]</span> &nbsp;&nbsp; <span class="nm cv">v2</span> = <span class="vec">[1.1, 2.25]</span></div></div>
 </div><div class="calc">
-  <div class="ct">Calculating <span class="nm cv">v2<sup>L2</sup></span> (value of Token 2 ("is"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cv">v2<sup>L2</sup></span> = <span class="nm cx">h2</span> × <span class="nm cw">WV<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h2</span> times one column of the matrix)</span><br><span class="nm cv">v2<sup>L2</sup></span>[1] = <span class="nm cx">h2</span>[1]·W[1,1] + <span class="nm cx">h2</span>[2]·W[2,1]<br><span class="nm cv">v2<sup>L2</sup></span>[2] = <span class="nm cx">h2</span>[1]·W[1,2] + <span class="nm cx">h2</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h2</span> = <span class="vec">[1.1, 2.25]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WV<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cv">v2<sup>L2</sup></span>[1] = (1.1)(1) + (2.25)(0) = 1.1 + 0 = <b>1.1</b><br><span class="nm cv">v2<sup>L2</sup></span>[2] = (1.1)(0) + (2.25)(1) = 0 + 2.25 = <b>2.25</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cv">v2<sup>L2</sup></span> = <span class="vec">[1.1, 2.25]</span></div></div>
-</div><h4><span class="sn">Token 3 ("blue")</span></h4>
-<div class="calc">
-  <div class="ct">Calculating <span class="nm cq">q3<sup>L2</sup></span> (query of Token 3 ("blue"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q3<sup>L2</sup></span> = <span class="nm cx">h3</span> × <span class="nm cw">WQ<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h3</span> times one column of the matrix)</span><br><span class="nm cq">q3<sup>L2</sup></span>[1] = <span class="nm cx">h3</span>[1]·W[1,1] + <span class="nm cx">h3</span>[2]·W[2,1]<br><span class="nm cq">q3<sup>L2</sup></span>[2] = <span class="nm cx">h3</span>[1]·W[1,2] + <span class="nm cx">h3</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WQ<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3<sup>L2</sup></span>[1] = (3.106)(1) + (3.118)(0) = 3.106 + 0 = <b>3.106</b><br><span class="nm cq">q3<sup>L2</sup></span>[2] = (3.106)(0) + (3.118)(1) = 0 + 3.118 = <b>3.118</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q3<sup>L2</sup></span> = <span class="vec">[3.106, 3.118]</span></div></div>
-</div><div class="calc">
-  <div class="ct">Calculating <span class="nm ck">k3<sup>L2</sup></span> (key of Token 3 ("blue"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ck">k3<sup>L2</sup></span> = <span class="nm cx">h3</span> × <span class="nm cw">WK<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h3</span> times one column of the matrix)</span><br><span class="nm ck">k3<sup>L2</sup></span>[1] = <span class="nm cx">h3</span>[1]·W[1,1] + <span class="nm cx">h3</span>[2]·W[2,1]<br><span class="nm ck">k3<sup>L2</sup></span>[2] = <span class="nm cx">h3</span>[1]·W[1,2] + <span class="nm cx">h3</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WK<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ck">k3<sup>L2</sup></span>[1] = (3.106)(0) + (3.118)(1) = 0 + 3.118 = <b>3.118</b><br><span class="nm ck">k3<sup>L2</sup></span>[2] = (3.106)(1) + (3.118)(0) = 3.106 + 0 = <b>3.106</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ck">k3<sup>L2</sup></span> = <span class="vec">[3.118, 3.106]</span></div></div>
-</div><div class="calc">
-  <div class="ct">Calculating <span class="nm cv">v3<sup>L2</sup></span> (value of Token 3 ("blue"))</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cv">v3<sup>L2</sup></span> = <span class="nm cx">h3</span> × <span class="nm cw">WV<sup>L2</sup></span> &nbsp;<span class='dim'>(each number of the answer = <span class="nm cx">h3</span> times one column of the matrix)</span><br><span class="nm cv">v3<sup>L2</sup></span>[1] = <span class="nm cx">h3</span>[1]·W[1,1] + <span class="nm cx">h3</span>[2]·W[2,1]<br><span class="nm cv">v3<sup>L2</sup></span>[2] = <span class="nm cx">h3</span>[1]·W[1,2] + <span class="nm cx">h3</span>[2]·W[2,2]</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(from Step 8)</span> &nbsp;&nbsp; <span class="nm cw">WV<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cv">v3<sup>L2</sup></span>[1] = (3.106)(1) + (3.118)(0) = 3.106 + 0 = <b>3.106</b><br><span class="nm cv">v3<sup>L2</sup></span>[2] = (3.106)(0) + (3.118)(1) = 0 + 3.118 = <b>3.118</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cv">v3<sup>L2</sup></span> = <span class="vec">[3.106, 3.118]</span></div></div>
-</div><div class="table-wrap"><table><thead><tr><th>Word</th><th>h (input)</th><th><span class="nm cq">q<sup>L2</sup></span></th><th><span class="nm ck">k<sup>L2</sup></span></th><th><span class="nm cv">v<sup>L2</sup></span></th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[3.3, 0]</span></td><td><span class='dim'>skipped</span></td><td><span class="vec">[0, 3.3]</span></td><td><span class="vec">[3.3, 0]</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[1.1, 2.25]</span></td><td><span class='dim'>skipped</span></td><td><span class="vec">[2.25, 1.1]</span></td><td><span class="vec">[1.1, 2.25]</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[3.106, 3.118]</span></td><td><span class="vec">[3.106, 3.118]</span></td><td><span class="vec">[3.118, 3.106]</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr></tbody></table></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cq">q3</span> = <span class="nm cx">h3</span> × <span class="nm cw">WQ<sub>2</sub></span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="nm cx">h3</span> × <span class="nm cw">WK<sub>2</sub></span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="nm cx">h3</span> × <span class="nm cw">WV<sub>2</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 8)</span><br><span class="nm cw">WQ<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span> &nbsp; <span class="nm cw">WK<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span> &nbsp; <span class="nm cw">WV<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> = [(3.106)(1) + (3.118)(0), (3.106)(0) + (3.118)(1)] = <b><span class="vec">[3.106, 3.118]</span></b><br><span class="nm ck">k3</span> = [(3.106)(0) + (3.118)(1), (3.106)(1) + (3.118)(0)] = <b><span class="vec">[3.118, 3.106]</span></b><br><span class="nm cv">v3</span> = [(3.106)(1) + (3.118)(0), (3.106)(0) + (3.118)(1)] = <b><span class="vec">[3.106, 3.118]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q3</span> = <span class="vec">[3.106, 3.118]</span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="vec">[3.118, 3.106]</span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="vec">[3.106, 3.118]</span></div></div>
+</div><div class="table-wrap"><table><thead><tr><th>Word</th><th>h (input)</th><th><span class="nm cq">q</span></th><th><span class="nm ck">k</span></th><th><span class="nm cv">v</span></th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[3.3, 0]</span></td><td><span class='dim'>skipped</span></td><td><span class="vec">[0, 3.3]</span></td><td><span class="vec">[3.3, 0]</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[1.1, 2.25]</span></td><td><span class='dim'>skipped</span></td><td><span class="vec">[2.25, 1.1]</span></td><td><span class="vec">[1.1, 2.25]</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[3.106, 3.118]</span></td><td><span class="vec">[3.106, 3.118]</span></td><td><span class="vec">[3.118, 3.106]</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr></tbody></table></div>
 <p class="next">Next: Token 3's query scores all three keys.</p>
 </section>
-<section id="s11" class="step" data-label="Step 11 · scores (L2)">
-  <div class="step-head"><span class="step-num">Step 11</span><h3>Score q3 against k1, k2, k3</h3></div>
-  <div class="from"><b>Where we are:</b> q3<sup>L2</sup> = <span class="vec">[3.106, 3.118]</span>; k1<sup>L2</sup> = <span class="vec">[0, 3.3]</span>, k2<sup>L2</sup> = <span class="vec">[2.25, 1.1]</span>, k3<sup>L2</sup> = <span class="vec">[3.118, 3.106]</span> (Step 10). Same rule as Step 3: dot product, then ÷ √2.</div>
-<h4><span class="sn">Token 3 ("blue")</span> looks at Tokens 1–3</h4>
+<section id="s11" class="step" data-label="Step 11 · attention scores (L2)">
+  <div class="step-head"><span class="step-num">Step 11</span><h3>Attention scores: q3 against k1, k2, k3</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>attention score = <span class="nm cq">q</span> · <span class="nm ck">k</span> ÷ √2<br><span class='dim'>q · k is a dot product: one word's query against another word's key</span></div></div>
+  <div class="from"><b>Where we are:</b> q3 and k1, k2, k3 from Step 10. Same rule as Step 3.</div>
 <div class="calc">
-  <div class="ct">Calculating score(3→1): how much Token 3 ("blue") cares about Token 1 ("sky")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(3→1) = (<span class="nm cq">q3<sup>L2</sup></span> · <span class="nm ck">k1<sup>L2</sup></span>) ÷ √2 = (<span class="nm cq">q3<sup>L2</sup></span>[1]·<span class="nm ck">k1<sup>L2</sup></span>[1] + <span class="nm cq">q3<sup>L2</sup></span>[2]·<span class="nm ck">k1<sup>L2</sup></span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3<sup>L2</sup></span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 10)</span> &nbsp;&nbsp; <span class="nm ck">k1<sup>L2</sup></span> = <span class="vec">[0, 3.3]</span> <span class='dim'>(Step 10)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3<sup>L2</sup></span> · <span class="nm ck">k1<sup>L2</sup></span> = (3.106)(0) + (3.118)(3.3) = 0 + 10.289 = 10.289<br>score(3→1) = 10.289 ÷ 1.414 = <b>7.277</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(3→1) = 7.277</div></div>
-</div><div class="calc">
-  <div class="ct">Calculating score(3→2): how much Token 3 ("blue") cares about Token 2 ("is")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(3→2) = (<span class="nm cq">q3<sup>L2</sup></span> · <span class="nm ck">k2<sup>L2</sup></span>) ÷ √2 = (<span class="nm cq">q3<sup>L2</sup></span>[1]·<span class="nm ck">k2<sup>L2</sup></span>[1] + <span class="nm cq">q3<sup>L2</sup></span>[2]·<span class="nm ck">k2<sup>L2</sup></span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3<sup>L2</sup></span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 10)</span> &nbsp;&nbsp; <span class="nm ck">k2<sup>L2</sup></span> = <span class="vec">[2.25, 1.1]</span> <span class='dim'>(Step 10)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3<sup>L2</sup></span> · <span class="nm ck">k2<sup>L2</sup></span> = (3.106)(2.25) + (3.118)(1.1) = 6.989 + 3.43 = 10.419<br>score(3→2) = 10.419 ÷ 1.414 = <b>7.368</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(3→2) = 7.368</div></div>
-</div><div class="calc">
-  <div class="ct">Calculating score(3→3): how much Token 3 ("blue") cares about Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div>score(3→3) = (<span class="nm cq">q3<sup>L2</sup></span> · <span class="nm ck">k3<sup>L2</sup></span>) ÷ √2 = (<span class="nm cq">q3<sup>L2</sup></span>[1]·<span class="nm ck">k3<sup>L2</sup></span>[1] + <span class="nm cq">q3<sup>L2</sup></span>[2]·<span class="nm ck">k3<sup>L2</sup></span>[2]) ÷ √2</div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3<sup>L2</sup></span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 10)</span> &nbsp;&nbsp; <span class="nm ck">k3<sup>L2</sup></span> = <span class="vec">[3.118, 3.106]</span> <span class='dim'>(Step 10)</span> &nbsp;&nbsp; √2 = 1.414</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3<sup>L2</sup></span> · <span class="nm ck">k3<sup>L2</sup></span> = (3.106)(3.118) + (3.118)(3.106) = 9.685 + 9.685 = 19.37<br>score(3→3) = 19.37 ÷ 1.414 = <b>13.699</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>score(3→3) = 13.699</div></div>
+  <div class="ct">Token 3 ("blue"): sees Tokens 1–3</div>
+  <div class="cr"><span class="lab">Formula</span><div>score = <span class="nm cq">q3</span> · k ÷ √2, &nbsp;for k = <span class="nm ck">k1</span>, <span class="nm ck">k2</span>, <span class="nm ck">k3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cq">q3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 10)</span><br><span class="nm ck">k1</span> = <span class="vec">[0, 3.3]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[2.25, 1.1]</span> &nbsp; <span class="nm ck">k3</span> = <span class="vec">[3.118, 3.106]</span> <span class='dim'>(Step 10)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k1</span> = (3.106)(0) + (3.118)(3.3) = 10.289, &nbsp;so score = 10.289 ÷ 1.414 = <b>7.277</b><br><span class="nm cq">q3</span> · <span class="nm ck">k2</span> = (3.106)(2.25) + (3.118)(1.1) = 10.419, &nbsp;so score = 10.419 ÷ 1.414 = <b>7.368</b><br><span class="nm cq">q3</span> · <span class="nm ck">k3</span> = (3.106)(3.118) + (3.118)(3.106) = 19.37, &nbsp;so score = 19.37 ÷ 1.414 = <b>13.699</b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention scores = <span class="vec">[7.277, 7.368, 13.699]</span></div></div>
 </div>
 <p class="next">Next: softmax these three scores.</p>
 </section>
-<section id="s12" class="step" data-label="Step 12 · softmax (L2)">
-  <div class="step-head"><span class="step-num">Step 12</span><h3>Softmax the three scores</h3></div>
-  <div class="from"><b>Where we are:</b> scores from Step 11: <span class="vec">[7.277, 7.368, 13.699]</span>.</div>
-<h4><span class="sn">Token 3 ("blue")</span></h4>
+<section id="s12" class="step" data-label="Step 12 · attention weights (L2)">
+  <div class="step-head"><span class="step-num">Step 12</span><h3>Attention weights: softmax the three scores</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>attention weight = e<sup>score</sup> ÷ Σ e<sup>score</sup><br><span class='dim'>Σ = add up over every word this word can see; the weights add up to 1</span></div></div>
+  <div class="from"><b>Where we are:</b> the scores from Step 11.</div>
 <div class="calc">
-  <div class="ct">Calculating the weights for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div>weight(3→j) = e<sup>score(3→j)</sup> ÷ (e<sup>score(3→1)</sup> + … + e<sup>score(3→3)</sup>)</div></div>
-  <div class="cr"><span class="lab">Values</span><div>score(3→1), score(3→2), score(3→3) = 7.277, 7.368, 13.699 <span class='dim'>(from Step 11)</span> &nbsp;&nbsp; e = 2.71828…</div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>7.277</sup> = 1,447<br>e<sup>7.368</sup> = 1,584<br>e<sup>13.699</sup> = 890,021<br>sum = 1,447 + 1,584 + 890,021 = 893,052<br>weight(3→1) = 1,447 ÷ 893,052 = <b>0.0016</b><br>weight(3→2) = 1,584 ÷ 893,052 = <b>0.0018</b><br>weight(3→3) = 890,021 ÷ 893,052 = <b>0.9966</b><br><span class='dim'>check: 0.0016 + 0.0018 + 0.9966 = 1 ≈ 1 ✓</span></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>weights = <span class="vec">[0.0016, 0.0018, 0.9966]</span></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div>weight = e<sup>score</sup> ÷ Σ e<sup>score</sup></div></div>
+  <div class="cr"><span class="lab">Values</span><div>scores = <span class="vec">[7.277, 7.368, 13.699]</span> <span class='dim'>(Step 11)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>score</sup>: e<sup>7.277</sup> = 1,447, &nbsp;e<sup>7.368</sup> = 1,584, &nbsp;e<sup>13.699</sup> = 890,021<br>Σ = 1,447 + 1,584 + 890,021 = 893,052<br>weights = [1,447 ÷ 893,052, 1,584 ÷ 893,052, 890,021 ÷ 893,052] = <b><span class="vec">[0.0016, 0.0018, 0.9966]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>attention weights = <span class="vec">[0.0016, 0.0018, 0.9966]</span> <span class='dim'>(add up to 1)</span></div></div>
 </div><p>The scores are large (around 7 and 14), so e<sup>score</sup> is in the thousands and millions. That is fine: only the ratios matter. Score 3 beats the others by about 6, and e<sup>6</sup> ≈ 400, so Token 3 gets almost all the weight.</p>
 <p class="next">Next: blend the Layer 2 values.</p>
 </section>
 <section id="s13" class="step" data-label="Step 13 · attention (L2)">
-  <div class="step-head"><span class="step-num">Step 13</span><h3>Blend the Layer 2 values</h3></div>
-  <div class="from"><b>Where we are:</b> weights <span class="vec">[0.0016, 0.0018, 0.9966]</span> (Step 12); v1<sup>L2</sup> = <span class="vec">[3.3, 0]</span>, v2<sup>L2</sup> = <span class="vec">[1.1, 2.25]</span>, v3<sup>L2</sup> = <span class="vec">[3.106, 3.118]</span> (Step 10).</div>
-<h4><span class="sn">Token 3 ("blue")</span></h4>
+  <div class="step-head"><span class="step-num">Step 13</span><h3>Attention: weighted sum of the Layer 2 values</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>attention <span class="nm ca">attn</span> = Σ weight × <span class="nm cv">v</span><br><span class='dim'>multiply each visible word's value by its weight, then add them up</span></div></div>
+  <div class="from"><b>Where we are:</b> the weights from Step 12 and the values v1, v2, v3 from Step 10.</div>
 <div class="calc">
-  <div class="ct">Calculating <span class="nm ca">attn3<sup>L2</sup></span>, the blend for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn3<sup>L2</sup></span> = weight(3→1)·<span class="nm cv">v1<sup>L2</sup></span> + weight(3→2)·<span class="nm cv">v2<sup>L2</sup></span> + weight(3→3)·<span class="nm cv">v3<sup>L2</sup></span> &nbsp;<span class='dim'>(done one number at a time: first numbers together, then second numbers)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.0016, 0.0018, 0.9966]</span> <span class='dim'>(Step 12)</span><br><span class="nm cv">v1<sup>L2</sup></span> = <span class="vec">[3.3, 0]</span> &nbsp;&nbsp; <span class="nm cv">v2<sup>L2</sup></span> = <span class="vec">[1.1, 2.25]</span> &nbsp;&nbsp; <span class="nm cv">v3<sup>L2</sup></span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 10)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">attn3[1] = (0.0016)(3.3) + (0.0018)(1.1) + (0.9966)(3.106) = 0.005 + 0.002 + 3.095 = <b>3.102</b><br>attn3[2] = (0.0016)(0) + (0.0018)(2.25) + (0.9966)(3.118) = 0 + 0.004 + 3.107 = <b>3.111</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn3<sup>L2</sup></span> = <span class="vec">[3.102, 3.111]</span></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm ca">attn3</span> = Σ weight × v = 0.0016 × <span class="nm cv">v1</span> + 0.0018 × <span class="nm cv">v2</span> + 0.9966 × <span class="nm cv">v3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.0016, 0.0018, 0.9966]</span> <span class='dim'>(Step 12)</span><br><span class="nm cv">v1</span> = <span class="vec">[3.3, 0]</span> &nbsp; <span class="nm cv">v2</span> = <span class="vec">[1.1, 2.25]</span> &nbsp; <span class="nm cv">v3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 10)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ca">attn3</span> = 0.0016 × <span class="vec">[3.3, 0]</span> + 0.0018 × <span class="vec">[1.1, 2.25]</span> + 0.9966 × <span class="vec">[3.106, 3.118]</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="vec">[0.005, 0]</span> + <span class="vec">[0.002, 0.004]</span> + <span class="vec">[3.095, 3.107]</span> = <b><span class="vec">[3.102, 3.111]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn3</span> = <span class="vec">[3.102, 3.111]</span></div></div>
 </div>
 <p class="next">Next: add h3 back.</p>
 </section>
 <section id="s14" class="step" data-label="Step 14 · residual 1 (L2)">
   <div class="step-head"><span class="step-num">Step 14</span><h3>Residual 1: add h3 back</h3></div>
-  <div class="from"><b>Where we are:</b> attn3<sup>L2</sup> = <span class="vec">[3.102, 3.111]</span> (Step 13). Layer 2's input for Token 3 was h3 = <span class="vec">[3.106, 3.118]</span> (Step 8), so h3 is what gets added back (in Layer 1 it was x3).</div>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm cx">after<sub>attn</sub></span> = <span class="nm cx">h</span> + <span class="nm ca">attn</span></div></div>
+  <div class="from"><b>Where we are:</b> attn3 = <span class="vec">[3.102, 3.111]</span> (Step 13). Layer 2's input for Token 3 was h3 = <span class="vec">[3.106, 3.118]</span> (Step 8), so h3 is what gets added back (in Layer 1 it was x3).</div>
 <div class="calc">
-  <div class="ct">Calculating <span class="nm cx">after_attn3<sup>L2</sup></span> for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after_attn3<sup>L2</sup></span> = <span class="nm cx">h3</span> + <span class="nm ca">attn3<sup>L2</sup></span> &nbsp;<span class='dim'>(add number by number)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 8)</span> &nbsp;&nbsp; <span class="nm ca">attn3<sup>L2</sup></span> = <span class="vec">[3.102, 3.111]</span> <span class='dim'>(Step 13)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after_attn3<sup>L2</sup></span>[1] = 3.106 + 3.102 = <b>6.208</b><br><span class="nm cx">after_attn3<sup>L2</sup></span>[2] = 3.118 + 3.111 = <b>6.229</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after_attn3<sup>L2</sup></span> = <span class="vec">[6.208, 6.229]</span></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="nm cx">h3</span> + <span class="nm ca">attn3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">h3</span> = <span class="vec">[3.106, 3.118]</span> <span class='dim'>(Step 8)</span> &nbsp; <span class="nm ca">attn3</span> = <span class="vec">[3.102, 3.111]</span> <span class='dim'>(Step 13)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after<sub>attn</sub>3</span> = [3.106 + 3.102, 3.118 + 3.111] = <b><span class="vec">[6.208, 6.229]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[6.208, 6.229]</span></div></div>
 </div>
 <p class="next">Next: the MLP.</p>
 </section>
 <section id="s15" class="step" data-label="Step 15 · MLP (L2)">
   <div class="step-head"><span class="step-num">Step 15</span><h3>MLP on Token 3</h3></div>
-  <div class="from"><b>Where we are:</b> after_attn3<sup>L2</sup> = <span class="vec">[6.208, 6.229]</span> (Step 14); <span class="nm cw">W_mlp<sup>L2</sup></span> from Step 9.</div>
-<h4><span class="sn">Token 3 ("blue")</span></h4>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm cm">mlp</span> = ReLU(<span class="nm cx">after<sub>attn</sub></span>) × <span class="nm cw">W<sub>mlp</sub></span></div></div>
+  <div class="from"><b>Where we are:</b> after<sub>attn</sub>3 from Step 14, and W<sub>mlp,2</sub> from Step 9.</div>
 <div class="calc">
-  <div class="ct">Calculating <span class="nm cm">mlp3<sup>L2</sup></span> for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp3<sup>L2</sup></span> = ReLU(<span class="nm cx">after_attn3<sup>L2</sup></span>) × <span class="nm cw">W_mlp<sup>L2</sup></span><br>ReLU: every negative number becomes 0, every other number stays<br>then <span class="nm cm">mlp3<sup>L2</sup></span>[1] = r[1]·W[1,1] + r[2]·W[2,1], &nbsp; <span class="nm cm">mlp3<sup>L2</sup></span>[2] = r[1]·W[1,2] + r[2]·W[2,2] &nbsp;<span class='dim'>(r = the ReLU result)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn3<sup>L2</sup></span> = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(Step 14)</span> &nbsp;&nbsp; <span class="nm cw">W_mlp<sup>L2</sup></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.05</span><span>0</span><span>0</span><span>0.05</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[6.208, 6.229]</span>) = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(no negative numbers, nothing changes)</span><br><span class="nm cm">mlp3<sup>L2</sup></span>[1] = (6.208)(0.05) + (6.229)(0) = 0.31 + 0 = <b>0.31</b><br><span class="nm cm">mlp3<sup>L2</sup></span>[2] = (6.208)(0) + (6.229)(0.05) = 0 + 0.311 = <b>0.311</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp3<sup>L2</sup></span> = <span class="vec">[0.31, 0.311]</span></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm cm">mlp3</span> = ReLU(<span class="nm cx">after<sub>attn</sub>3</span>) × <span class="nm cw">W<sub>mlp,2</sub></span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(Step 14)</span> &nbsp; <span class="nm cw">W<sub>mlp,2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.05</span><span>0</span><span>0</span><span>0.05</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[6.208, 6.229]</span>) = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(no negatives, nothing changes)</span><br><span class="nm cm">mlp3</span> = <span class="vec">[6.208, 6.229]</span> × <span class="nm cw">W<sub>mlp,2</sub></span> = [(6.208)(0.05) + (6.229)(0), (6.208)(0) + (6.229)(0.05)] = <b><span class="vec">[0.31, 0.311]</span></b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span></div></div>
 </div>
 <p class="next">Next: add the MLP result back to get out3.</p>
 </section>
 <section id="s16" class="step" data-label="Step 16 · residual 2 → out3">
   <div class="step-head"><span class="step-num">Step 16</span><h3>Residual 2: the final vector out3</h3></div>
-  <div class="from"><b>Where we are:</b> after_attn3<sup>L2</sup> = <span class="vec">[6.208, 6.229]</span> (Step 14), mlp3<sup>L2</sup> = <span class="vec">[0.31, 0.311]</span> (Step 15).</div>
+  <div class="topf"><span class="lab">The formula</span><div><span class="nm co">out</span> = <span class="nm cx">after<sub>attn</sub></span> + <span class="nm cm">mlp</span></div></div>
+  <div class="from"><b>Where we are:</b> after<sub>attn</sub>3 from Step 14 and mlp3 from Step 15.</div>
 <div class="calc">
-  <div class="ct">Calculating <span class="nm co">out3</span> for Token 3 ("blue")</div>
-  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">out3</span> = <span class="nm cx">after_attn3<sup>L2</sup></span> + <span class="nm cm">mlp3<sup>L2</sup></span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after_attn3<sup>L2</sup></span> = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(Step 14)</span> &nbsp;&nbsp; <span class="nm cm">mlp3<sup>L2</sup></span> = <span class="vec">[0.31, 0.311]</span> <span class='dim'>(Step 15)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">out3</span>[1] = 6.208 + 0.31 = <b>6.518</b><br><span class="nm co">out3</span>[2] = 6.229 + 0.311 = <b>6.54</b></div></div>
+  <div class="ct">Token 3 ("blue")</div>
+  <div class="cr"><span class="lab">Formula</span><div><span class="nm co">out3</span> = <span class="nm cx">after<sub>attn</sub>3</span> + <span class="nm cm">mlp3</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(Step 14)</span> &nbsp; <span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span> <span class='dim'>(Step 15)</span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">out3</span> = [6.208 + 0.31, 6.229 + 0.311] = <b><span class="vec">[6.518, 6.54]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span></div></div>
 </div><div class="card key"><p><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span> is everything the model knows about “sky is blue …” squeezed into two numbers. The readout uses only this vector.</p></div>
 <p class="next">Next: turn out3 into one score per vocabulary word.</p>
 </section>
 <section id="readout" class="part" data-label="Readout"><h2>Readout: from out3 to the next word</h2><p>Our vocabulary has four words: “today”, “!”, “car”, “banana”. One matrix turns out3 into one score per word.</p></section>
 <section id="s17" class="step" data-label="Step 17 · logits">
-  <div class="step-head"><span class="step-num">Step 17</span><h3>Logits: one score per vocabulary word</h3></div>
-  <div class="from"><b>Where we are:</b> out3 = <span class="vec">[6.518, 6.54]</span> (Step 16).</div>
-<p>The <b>unembedding matrix</b> W_U has 2 rows (one per number in out3) and one column per vocabulary word. A <b>logit</b> is the raw score for a word, before it becomes a probability.</p><div class="calc">
-  <div class="ct">Calculating the four logits</div>
-  <div class="cr"><span class="lab">Formula</span><div>logits = <span class="nm co">out3</span> × W_U, so logit(word) = out3[1]·W_U[1, word] + out3[2]·W_U[2, word] &nbsp;<span class='dim'>(out3 times that word's column)</span></div></div>
-  <div class="cr"><span class="lab">Values</span><div><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span> <span class='dim'>(Step 16)</span> &nbsp;&nbsp; W_U = <span class="mat" style="grid-template-columns:repeat(4,auto)"><span class="mh">today</span><span class="mh">!</span><span class="mh">car</span><span class="mh">banana</span><span>0.8</span><span>1</span><span>−0.5</span><span>−1</span><span>1</span><span>0.6</span><span>0.2</span><span>−0.5</span></span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">logit(“today”) = (6.518)(0.8) + (6.54)(1) = 5.214 + 6.54 = <b>11.754</b><br>logit(“!”) = (6.518)(1) + (6.54)(0.6) = 6.518 + 3.924 = <b>10.442</b><br>logit(“car”) = (6.518)(−0.5) + (6.54)(0.2) = (−3.259) + 1.308 = <b>−1.951</b><br>logit(“banana”) = (6.518)(−1) + (6.54)(−0.5) = (−6.518) + (−3.27) = <b>−9.788</b></div></div>
+  <div class="step-head"><span class="step-num">Step 17</span><h3>Logits: raw next-word scores</h3></div>
+  <div class="topf"><span class="lab">The formula</span><div>logits = <span class="nm co">out3</span> × W<sub>U</sub><br><span class='dim'>one logit (score) per vocabulary word</span></div></div>
+  <div class="from"><b>Where we are:</b> out3 from Step 16.</div>
+<p>The <b>unembedding matrix</b> W<sub>U</sub> has 2 rows (one per number in out3) and one column per vocabulary word. A <b>logit</b> is the raw score for a word, before it becomes a probability.</p><div class="calc">
+  <div class="ct">Token 3 ("blue"): the four logits</div>
+  <div class="cr"><span class="lab">Formula</span><div>logits = <span class="nm co">out3</span> × W<sub>U</sub> &nbsp;<span class='dim'>(out3 times each word's column)</span></div></div>
+  <div class="cr"><span class="lab">Values</span><div><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span> <span class='dim'>(Step 16)</span> &nbsp;&nbsp; W<sub>U</sub> = <span class="mat" style="grid-template-columns:repeat(4,auto)"><span class="mh">today</span><span class="mh">!</span><span class="mh">car</span><span class="mh">banana</span><span>0.8</span><span>1</span><span>−0.5</span><span>−1</span><span>1</span><span>0.6</span><span>0.2</span><span>−0.5</span></span></div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">today: &nbsp;(6.518)(0.8) + (6.54)(1) = 5.214 + 6.54 = <b>11.754</b><br>!: &nbsp;(6.518)(1) + (6.54)(0.6) = 6.518 + 3.924 = <b>10.442</b><br>car: &nbsp;(6.518)(−0.5) + (6.54)(0.2) = (−3.259) + 1.308 = <b>−1.951</b><br>banana: &nbsp;(6.518)(−1) + (6.54)(−0.5) = (−6.518) + (−3.27) = <b>−9.788</b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>logits = <span class="vec">[11.754, 10.442, −1.951, −9.788]</span></div></div>
 </div>
 <p class="next">Next: softmax the logits.</p>
 </section>
 <section id="s18" class="step" data-label="Step 18 · probabilities">
   <div class="step-head"><span class="step-num">Step 18</span><h3>Softmax: the next-word probabilities</h3></div>
-  <div class="from"><b>Where we are:</b> logits <span class="vec">[11.754, 10.442, −1.951, −9.788]</span> for today, !, car, banana (Step 17).</div>
+  <div class="topf"><span class="lab">The formula</span><div>P = e<sup>logit</sup> ÷ Σ e<sup>logit</sup><br><span class='dim'>Σ = add up over all four vocabulary words</span></div></div>
+  <div class="from"><b>Where we are:</b> the four logits from Step 17.</div>
 <div class="calc">
-  <div class="ct">Calculating the four probabilities</div>
-  <div class="cr"><span class="lab">Formula</span><div>P(word) = e<sup>logit(word)</sup> ÷ (sum of e<sup>logit</sup> over all four words)</div></div>
+  <div class="ct">Token 3 ("blue"): the four probabilities</div>
+  <div class="cr"><span class="lab">Formula</span><div>P = e<sup>logit</sup> ÷ Σ e<sup>logit</sup></div></div>
   <div class="cr"><span class="lab">Values</span><div>logits = <span class="vec">[11.754, 10.442, −1.951, −9.788]</span> <span class='dim'>(Step 17, in the order today, !, car, banana)</span></div></div>
-  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>11.754</sup> = 127,262<br>e<sup>10.442</sup> = 34,269<br>e<sup>−1.951</sup> = 0.142<br>e<sup>−9.788</sup> = 5.6e−05 ≈ 0<br>sum = 127,262 + 34,269 + 0.142 + ≈0 ≈ 161,531<br>P(“today”) = 127,262 ÷ 161,531 = <b>78.8%</b><br>P(“!”) = 34,269 ÷ 161,531 = <b>21.2%</b><br>P(“car”) = 0.142 ÷ 161,531 = <b>0.0%</b><br>P(“banana”) ≈ 0 ÷ 161,531 = <b>≈ 0%</b></div></div>
-  <div class="cr res"><span class="lab">Result</span><div>P = today 78.8%, ! 21.2%, car 0.0%, banana 0.0%</div></div>
+  <div class="cr"><span class="lab">Work</span><div class="work">e<sup>logit</sup>: e<sup>11.754</sup> = 127,262, &nbsp;e<sup>10.442</sup> = 34,269, &nbsp;e<sup>−1.951</sup> = 0.142, &nbsp;e<sup>−9.788</sup> ≈ 0<br>Σ = 127,262 + 34,269 + 0.142 + 0 = 161,531<br>P = [127,262 ÷ 161,531, 34,269 ÷ 161,531, 0.142 ÷ 161,531, 0 ÷ 161,531] = <b>[78.8%, 21.2%, ≈ 0%, ≈ 0%]</b></div></div>
+  <div class="cr res"><span class="lab">Result</span><div>P = [78.8%, 21.2%, ≈ 0%, ≈ 0%] &nbsp;<span class='dim'>for today, !, car, banana</span></div></div>
 </div><div class="card take"><p><b>Token 4 = “today”</b> (78.8%). The model would print “sky is blue today”. (If it sampled instead of picking the top word, it would print “!” about 21% of the time.)</p></div>
 
 </section>
 
   <section id="algorithm" data-label="The algorithm">
-    <h2>The algorithm</h2>
-    <p>Everything above, as one recipe. N = number of words in the prompt, d = how many numbers each vector has (here d = 2).</p>
-<div class="math"><span class="c">Input: one vector per word, x1 … xN  (word vector + position signal)</span>
-
-for each layer L = 1, 2, …, last:
-    <span class="c"># inputs: x1 … xN (for Layer 1: the starting vectors; after that: the previous layer's outputs)</span>
-    for each word i:
-        q_i = x_i × WQ      k_i = x_i × WK      v_i = x_i × WV         <span class="c">Steps 2, 10</span>
-    for each word i:                       <span class="c"># last layer: only i = N</span>
-        for each visible word j = 1 … i:
-            score(i→j) = (q_i · k_j) ÷ √d                            <span class="c">Steps 3, 11</span>
-        weights = softmax(score(i→1), …, score(i→i))                 <span class="c">Steps 4, 12</span>
-        attn_i = weight(i→1)·v_1 + … + weight(i→i)·v_i               <span class="c">Steps 5, 13</span>
-        after_attn_i = x_i + attn_i              <span class="c">residual 1     Steps 6, 14</span>
-        mlp_i = ReLU(after_attn_i) × W_mlp                           <span class="c">Steps 7, 15</span>
-        new_x_i = after_attn_i + mlp_i           <span class="c">residual 2     Steps 8, 16</span>
-    x1 … xN ← new_x1 … new_xN                    <span class="c"># becomes the next layer's input</span>
-
-<span class="c"># readout, after the last layer</span>
-logits = x_N × W_U          <span class="c">one score per vocabulary word        Step 17</span>
-P = softmax(logits)          <span class="c">pick the word with the largest P      Step 18</span></div>
+    <h2>The algorithm, in plain words</h2>
+    <ol>
+      <li><b>Start:</b> turn every word of the prompt into a vector of numbers (its starting vector x).</li>
+      <li><b>Run each layer in turn.</b> Inside a layer, for every word:
+        <ol type="a">
+          <li>Make three vectors from the word's vector: query q, key k, value v (multiply by WQ, WK, WV).</li>
+          <li><b>Attention scores:</b> compare the word's q with the k of itself and every earlier word (dot product, then ÷ √2).</li>
+          <li><b>Attention weights:</b> softmax turns those scores into percentages that add up to 1.</li>
+          <li><b>Attention:</b> add up the v vectors, each multiplied by its weight. This is the only place words share information.</li>
+          <li><b>Residual 1:</b> add the word's own input back.</li>
+          <li><b>MLP:</b> ReLU, then multiply by W<sub>mlp</sub>.</li>
+          <li><b>Residual 2:</b> add the MLP result back. This is the word's new vector, and the input to the next layer.</li>
+        </ol>
+        In the last layer, the earlier words only need step a (their k and v); only the last word goes through every step.</li>
+      <li><b>Readout:</b> multiply the last word's final vector by W<sub>U</sub> to get one logit (raw score) per vocabulary word.</li>
+      <li><b>Pick the word:</b> softmax the logits into probabilities and take the most likely word.</li>
+      <li><b>Keep writing:</b> add that word to the end of the prompt and start again from step 1.</li>
+    </ol>
     <div class="card take"><p><b>Takeaway.</b> Attention is the only place words exchange information; everything else works on one word at a time. Earlier words matter at the last layer only through their keys and values, which is why Layer 2 needed h1 and h2 but not q1 or q2.</p></div>
-  </section>
-
-  <section id="simplified" data-label="What we simplified">
-    <h2>What we simplified, and how this differs from the PDF</h2>
-    <div class="card caveat">
-      <p><b>Different from the Gemini PDF.</b> The PDF divides the scores by √2 in Layer 2 but <b>not in Layer 1</b>, although its own summary says “÷ √d_k” in every layer. This page divides in both layers. So Token 3's Layer 1 numbers change (weights [0.1784, 0.0879, 0.7337] instead of [0.114, 0.042, 0.844]; h3 = [3.106, 3.118] instead of [3.208, 3.292]), and so does everything after them. The answer is still “today”, at 78.8% instead of 80.4%. Tokens 1 and 2 are not affected: one visible word always gets weight 1, and two equal scores always split 50/50.</p>
-    </div>
-    <p>Things a real transformer has that this toy leaves out:</p>
-    <ul>
-      <li><b>Many heads.</b> Real attention runs several q/k/v sets side by side (“heads”) and joins their outputs with one more matrix. We use one head.</li>
-      <li><b>A two-matrix MLP.</b> A real MLP makes the vector longer (often 4×), applies ReLU (or a smoother cousin), then shrinks it back. Ours is ReLU then one 2×2 matrix.</li>
-      <li><b>Layer normalisation.</b> Real models rescale each vector before attention and before the MLP, to keep numbers in a steady range. Notice how our numbers roughly doubled each layer; that is what it prevents.</li>
-      <li><b>Biases.</b> Real layers add a fixed vector after each matrix multiply. We use none.</li>
-      <li><b>Position signals.</b> Real starting vectors include where each word sits in the sentence. Ours do not.</li>
-    </ul>
-  </section>
-
-  <section id="allnumbers" data-label="All numbers">
-    <h2>All the numbers, one table</h2>
-    <div class="table-wrap"><table><thead><tr><th>Step</th><th>Quantity</th><th>Token 1 “sky”</th><th>Token 2 “is”</th><th>Token 3 “blue”</th></tr></thead><tbody><tr><td>—</td><td>x (start)</td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[1, 1]</span></td></tr><tr><td>2</td><td><span class="nm cq">q</span></td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[0, 2]</span></td><td><span class="vec">[1, 2]</span></td></tr><tr><td>2</td><td><span class="nm ck">k</span></td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[1, 2]</span></td></tr><tr><td>2</td><td><span class="nm cv">v</span></td><td><span class="vec">[2, 0]</span></td><td><span class="vec">[0, 3]</span></td><td><span class="vec">[2, 3]</span></td></tr><tr><td>4</td><td>weights</td><td><span class="vec">[1]</span></td><td><span class="vec">[0.5, 0.5]</span></td><td><span class="vec">[0.1784, 0.0879, 0.7337]</span></td></tr><tr><td>5</td><td><span class="nm ca">attn</span></td><td><span class="vec">[2, 0]</span></td><td><span class="vec">[1, 1.5]</span></td><td><span class="vec">[1.824, 2.465]</span></td></tr><tr><td>6</td><td>after_attn</td><td><span class="vec">[3, 0]</span></td><td><span class="vec">[1, 2.5]</span></td><td><span class="vec">[2.824, 3.465]</span></td></tr><tr><td>7</td><td><span class="nm cm">mlp</span></td><td><span class="vec">[0.3, 0]</span></td><td><span class="vec">[0.1, −0.25]</span></td><td><span class="vec">[0.282, −0.347]</span></td></tr><tr><td>8</td><td><span class="nm co">h</span> (Layer 1 out)</td><td><span class="vec">[3.3, 0]</span></td><td><span class="vec">[1.1, 2.25]</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr><tr><td>10</td><td><span class="nm cq">q<sup>L2</sup></span></td><td><span class='dim'>—</span></td><td><span class='dim'>—</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr><tr><td>10</td><td><span class="nm ck">k<sup>L2</sup></span></td><td><span class="vec">[0, 3.3]</span></td><td><span class="vec">[2.25, 1.1]</span></td><td><span class="vec">[3.118, 3.106]</span></td></tr><tr><td>10</td><td><span class="nm cv">v<sup>L2</sup></span></td><td><span class="vec">[3.3, 0]</span></td><td><span class="vec">[1.1, 2.25]</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr><tr><td>12</td><td>weights<sup>L2</sup></td><td><span class='dim'>—</span></td><td><span class='dim'>—</span></td><td><span class="vec">[0.0016, 0.0018, 0.9966]</span></td></tr><tr><td>13</td><td><span class="nm ca">attn<sup>L2</sup></span></td><td><span class='dim'>—</span></td><td><span class='dim'>—</span></td><td><span class="vec">[3.102, 3.111]</span></td></tr><tr><td>14</td><td>after_attn<sup>L2</sup></td><td><span class='dim'>—</span></td><td><span class='dim'>—</span></td><td><span class="vec">[6.208, 6.229]</span></td></tr><tr><td>15</td><td><span class="nm cm">mlp<sup>L2</sup></span></td><td><span class='dim'>—</span></td><td><span class='dim'>—</span></td><td><span class="vec">[0.31, 0.311]</span></td></tr><tr><td>16</td><td><span class="nm co">out</span></td><td><span class='dim'>—</span></td><td><span class='dim'>—</span></td><td><span class="vec">[6.518, 6.54]</span></td></tr></tbody></table></div>
   </section>
 
 </main>
@@ -709,6 +604,7 @@ P = softmax(logits)          <span class="c">pick the word with the largest P   
       tocLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
       mobileCurrent.textContent = current.getAttribute('data-label');
     }
+    document.querySelectorAll('a[href="#tools"]').forEach(function (a) { a.addEventListener('click', function () { document.getElementById('tools-fold').open = true; }); });
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
