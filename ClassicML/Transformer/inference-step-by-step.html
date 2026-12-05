@@ -116,6 +116,12 @@
   @media (max-width: 560px) { .topf { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
   .fold > summary { cursor: pointer; font-size: 14.5px; color: var(--accent); padding: 4px 0; }
   .fold[open] > summary { margin-bottom: 10px; }
+  .algo > li { margin: 10px 0; }
+  .algo ol { margin-top: 6px; }
+  .algo ol > li { margin: 8px 0; }
+  .eg { margin: 5px 0 2px; padding: 7px 12px; border-left: 3px solid var(--sub); background: var(--surface);
+    border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.85; overflow-wrap: anywhere; }
+  .eglab { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
   .calc { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 10px; margin: 0 0 12px; overflow: hidden; }
   .calc .ct { font-size: 14px; font-weight: 600; padding: 8px 14px; background: var(--surface-2); border-bottom: 1px solid var(--surface-border); }
   .calc .cr { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 7px 14px; border-bottom: 1px dashed var(--surface-border);
@@ -562,25 +568,39 @@
 
   <section id="algorithm" data-label="The algorithm">
     <h2>The algorithm, in plain words</h2>
-    <ol>
-      <li><b>Start:</b> turn every word of the prompt into a vector of numbers (its starting vector x).</li>
-      <li><b>Run each layer in turn.</b> Inside a layer, for every word:
+    <p>The whole page in one list. Under each line, the numbers we got for it, so you can match it to the step above.</p>
+    <ol class="algo">
+      <li><b>Start.</b> Every word becomes a vector of numbers.
+        <div class="eg"><span class="eglab">Our example · starting numbers</span><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> “sky” &nbsp; <span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> “is” &nbsp; <span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> “blue”</div></li>
+      <li><b>Layer 1: every word goes through a–g.</b>
         <ol type="a">
-          <li>Make three vectors from the word's vector: query q, key k, value v (multiply by WQ, WK, WV).</li>
-          <li><b>Attention scores:</b> compare the word's q with the k of itself and every earlier word (dot product, then ÷ √2).</li>
-          <li><b>Attention weights:</b> softmax turns those scores into percentages that add up to 1.</li>
-          <li><b>Attention:</b> add up the v vectors, each multiplied by its weight. This is the only place words share information.</li>
-          <li><b>Residual 1:</b> add the word's own input back.</li>
-          <li><b>MLP:</b> ReLU, then multiply by W<sub>mlp</sub>.</li>
-          <li><b>Residual 2:</b> add the MLP result back. This is the word's new vector, and the input to the next layer.</li>
-        </ol>
-        In the last layer, the earlier words only need step a (their k and v); only the last word goes through every step.</li>
-      <li><b>Readout:</b> multiply the last word's final vector by W<sub>U</sub> to get one logit (raw score) per vocabulary word.</li>
-      <li><b>Pick the word:</b> softmax the logits into probabilities and take the most likely word.</li>
-      <li><b>Keep writing:</b> add that word to the end of the prompt and start again from step 1.</li>
+          <li><b>q, k, v.</b> Multiply the word's vector by WQ, WK, WV.
+            <div class="eg"><span class="eglab">Our example · Step 2</span><span class="nm cq">q1</span> = <span class="vec">[1, 0]</span> &nbsp; <span class="nm cq">q2</span> = <span class="vec">[0, 2]</span> &nbsp; <span class="nm cq">q3</span> = <span class="vec">[1, 2]</span><br><span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> &nbsp; <span class="nm ck">k3</span> = <span class="vec">[1, 2]</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> &nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span></div></li>
+          <li><b>Attention scores.</b> Each word's q against the k of itself and every earlier word (dot product, ÷ √2).
+            <div class="eg"><span class="eglab">Our example · Step 3</span>“sky” <span class="vec">[0.707]</span> &nbsp; “is” <span class="vec">[1.414, 1.414]</span> &nbsp; “blue” <span class="vec">[2.122, 1.414, 3.536]</span></div></li>
+          <li><b>Attention weights.</b> Softmax turns each word's scores into percentages.
+            <div class="eg"><span class="eglab">Our example · Step 4</span>“sky” <span class="vec">[1]</span> &nbsp; “is” <span class="vec">[0.5, 0.5]</span> &nbsp; “blue” <span class="vec">[0.1784, 0.0879, 0.7337]</span></div></li>
+          <li><b>Attention.</b> Each word adds up the v of the words it sees, each multiplied by its weight. <b>This is where a word picks up information from earlier words.</b>
+            <div class="eg"><span class="eglab">Our example · Step 5</span><span class="nm ca">attn1</span> = 1 × <span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp;<span class='dim'>“sky” sees only itself</span><br><span class="nm ca">attn2</span> = 0.5 × <span class="nm cv">v1</span> + 0.5 × <span class="nm cv">v2</span> = <span class="vec">[1, 1.5]</span> &nbsp;<span class='dim'>“is” now holds 50% of “sky”</span><br><span class="nm ca">attn3</span> = 0.1784 × <span class="nm cv">v1</span> + 0.0879 × <span class="nm cv">v2</span> + 0.7337 × <span class="nm cv">v3</span> = <span class="vec">[1.824, 2.465]</span> &nbsp;<span class='dim'>“blue” holds 18% of “sky”, 9% of “is”, 73% of itself</span></div></li>
+          <li><b>Residual 1.</b> Add the word's own input back: after<sub>attn</sub> = x + attn.
+            <div class="eg"><span class="eglab">Our example · Step 6</span><span class="nm cx">after<sub>attn</sub>1</span> = <span class="vec">[3, 0]</span> &nbsp; <span class="nm cx">after<sub>attn</sub>2</span> = <span class="vec">[1, 2.5]</span> &nbsp; <span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[2.824, 3.465]</span></div></li>
+          <li><b>MLP.</b> ReLU, then multiply by W<sub>mlp</sub>. Each word on its own; nothing mixes here.
+            <div class="eg"><span class="eglab">Our example · Step 7</span><span class="nm cm">mlp1</span> = <span class="vec">[0.3, 0]</span> &nbsp; <span class="nm cm">mlp2</span> = <span class="vec">[0.1, −0.25]</span> &nbsp; <span class="nm cm">mlp3</span> = <span class="vec">[0.282, −0.347]</span></div></li>
+          <li><b>Residual 2.</b> Add the MLP result back: h = after<sub>attn</sub> + mlp. This is Layer 1's output.
+            <div class="eg"><span class="eglab">Our example · Step 8</span><span class="nm co">h1</span> = <span class="vec">[3.3, 0]</span> &nbsp; <span class="nm co">h2</span> = <span class="vec">[1.1, 2.25]</span> &nbsp; <span class="nm co">h3</span> = <span class="vec">[3.106, 3.118]</span><br><span class='dim'>h2 carries part of “sky”; h3 carries parts of “sky” and “is” (both came in at step d).</span></div></li>
+        </ol></li>
+      <li><b>Layer 2: the same a–g, with h1, h2, h3 as input.</b> It is the last layer, so only the last word (“blue”) goes all the way through. “sky” and “is” only make their k and v, for “blue” to read.
+        <div class="eg"><span class="eglab">Our example · Steps 10–16</span><span class="nm cq">q3</span> = <span class="vec">[3.106, 3.118]</span> &nbsp; <span class="nm ck">k1</span> = <span class="vec">[0, 3.3]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[2.25, 1.1]</span> &nbsp; <span class="nm ck">k3</span> = <span class="vec">[3.118, 3.106]</span><br>attention scores <span class="vec">[7.277, 7.368, 13.699]</span> → attention weights <span class="vec">[0.0016, 0.0018, 0.9966]</span><br><span class="nm ca">attn3</span> = <span class="vec">[3.102, 3.111]</span> → after<sub>attn</sub>3 = <span class="vec">[6.208, 6.229]</span> → <span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span> → <span class="nm co">out3</span> = <b><span class="vec">[6.518, 6.54]</span></b></div></li>
+      <li><b>Readout.</b> Multiply the last word's final vector by W<sub>U</sub>: one logit (raw score) per vocabulary word.
+        <div class="eg"><span class="eglab">Our example · Step 17</span>today 11.754, &nbsp;! 10.442, &nbsp;car −1.951, &nbsp;banana −9.788</div></li>
+      <li><b>Pick the word.</b> Softmax the logits into probabilities; take the biggest.
+        <div class="eg"><span class="eglab">Our example · Step 18</span>today 78.8%, &nbsp;! 21.2%, &nbsp;car ≈ 0%, &nbsp;banana ≈ 0% &nbsp;→ <b>“today”</b></div></li>
+      <li><b>Keep writing.</b> Add the new word to the prompt and start again from step 1.
+        <div class="eg"><span class="eglab">Our example · next round</span>“sky is blue today” → 4 starting vectors → Layer 1 → Layer 2 → the word after “today”</div></li>
     </ol>
-    <div class="card take"><p><b>Takeaway.</b> Attention is the only place words exchange information; everything else works on one word at a time. Earlier words matter at the last layer only through their keys and values, which is why Layer 2 needed h1 and h2 but not q1 or q2.</p></div>
+    <div class="card take"><p><b>Takeaway.</b> Words mix in one place only: <b>attention</b> (step d). There, <span class="nm ca">attn2</span> took 50% of the value of “sky”, and <span class="nm ca">attn3</span> took 18% of “sky” and 9% of “is”. The residuals and the MLP work on one word at a time, so they just carry that mix forward into h1, h2, h3. That is why out3, the final vector of “blue”, knows about the whole sentence, and why Layer 2 needed k and v from h1 and h2 but not q1 or q2.</p></div>
   </section>
+
 
 </main>
 </div>
