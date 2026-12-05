@@ -122,6 +122,25 @@
   .eg { margin: 5px 0 2px; padding: 7px 12px; border-left: 3px solid var(--sub); background: var(--surface);
     border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.85; overflow-wrap: anywhere; }
   .eglab { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); }
+  .prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+  .prompt .plab { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); margin-right: 4px; }
+  .prompt .pw { font-size: 22px; font-weight: 700; padding: 4px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--surface-border); }
+  .prompt .pw.q { color: var(--good); border-color: var(--good); }
+  .prompt .parrow { font-size: 22px; color: var(--text-dim); }
+  .tldr { border-left: 4px solid var(--accent); }
+  .tldr li { margin: 6px 0; }
+  .kidea { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 6px; padding: 12px 16px; border-radius: 10px;
+    background: rgba(242,165,65,0.10); border: 1px solid var(--warn); }
+  .kidea svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--warn); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+  .kidea b { display: block; color: var(--warn); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .kidea div { font-size: 15px; line-height: 1.6; }
+  .kvtag { display: inline-block; font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--bg); background: var(--sub); border-radius: 4px; padding: 1px 6px; vertical-align: 1px; white-space: nowrap; }
+  .kvnote { display: flex; gap: 10px; align-items: baseline; margin: 12px 0 4px; padding: 9px 14px; border: 1px dashed var(--sub); border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .kvnote a { white-space: nowrap; }
+  .kvpic { margin: 12px 0; padding: 12px 14px; border: 2px solid var(--sub); border-radius: 12px; }
+  .kvcap { font-size: 13px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+  .kvpic tr:last-child td { color: var(--sub); }
   .calc { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 10px; margin: 0 0 12px; overflow: hidden; }
   .calc .ct { font-size: 14px; font-weight: 600; padding: 8px 14px; background: var(--surface-2); border-bottom: 1px solid var(--surface-border); }
   .calc .cr { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 7px 14px; border-bottom: 1px dashed var(--surface-border);
@@ -154,21 +173,35 @@
 </head>
 <body>
 <details class="mobile-map" id="mobile-map">
-  <summary>You are reading: <b id="mobile-current">The picture</b> ▾</summary>
+  <summary>You are reading: <b id="mobile-current">TL;DR</b> ▾</summary>
   <div class="toc-mobile-list" id="mobile-list"></div>
 </details>
 <div class="layout">
 <nav class="toc" aria-label="Reading map">
   <div class="toc-title">Reading map</div>
-  <ol id="toc-list"><li class="group">Before we start</li><li><a href="#picture">The picture</a></li><li><a href="#start">Starting numbers</a></li><li><a href="#tools">The four tools</a></li><li class="group"><a class="g" href="#layer1">Layer 1 · all words</a></li><li><a href="#s1"><span class="n">1</span>Layer 1 weights</a></li><li><a href="#s2"><span class="n">2</span>q, k, v</a></li><li><a href="#s3"><span class="n">3</span>Attention scores</a></li><li><a href="#s4"><span class="n">4</span>Attention weights</a></li><li><a href="#s5"><span class="n">5</span>Attention</a></li><li><a href="#s6"><span class="n">6</span>Residual 1</a></li><li><a href="#s7"><span class="n">7</span>MLP</a></li><li><a href="#s8"><span class="n">8</span>Residual 2 → h</a></li><li class="group"><a class="g" href="#layer2">Layer 2 · last word</a></li><li><a href="#s9"><span class="n">9</span>Where inputs come from</a></li><li><a href="#s10"><span class="n">10</span>q3, k, v</a></li><li><a href="#s11"><span class="n">11</span>Attention scores</a></li><li><a href="#s12"><span class="n">12</span>Attention weights</a></li><li><a href="#s13"><span class="n">13</span>Attention</a></li><li><a href="#s14"><span class="n">14</span>Residual 1</a></li><li><a href="#s15"><span class="n">15</span>MLP</a></li><li><a href="#s16"><span class="n">16</span>Residual 2 → out3</a></li><li class="group"><a class="g" href="#readout">Readout</a></li><li><a href="#s17"><span class="n">17</span>Logits</a></li><li><a href="#s18"><span class="n">18</span>Probabilities</a></li><li class="group">Wrap-up</li><li><a href="#algorithm">The algorithm</a></li></ol>
+  <ol id="toc-list"><li class="group">Before we start</li><li><a href="#tldr">TL;DR</a></li><li><a href="#picture">The picture</a></li><li><a href="#start">Starting numbers</a></li><li><a href="#tools">The four tools</a></li><li class="group"><a class="g" href="#layer1">Layer 1 · all words</a></li><li><a href="#s1"><span class="n">1</span>Layer 1 weights</a></li><li><a href="#s2"><span class="n">2</span>q, k, v</a></li><li><a href="#s3"><span class="n">3</span>Attention scores</a></li><li><a href="#s4"><span class="n">4</span>Attention weights</a></li><li><a href="#s5"><span class="n">5</span>Attention</a></li><li><a href="#s6"><span class="n">6</span>Residual 1</a></li><li><a href="#s7"><span class="n">7</span>MLP</a></li><li><a href="#s8"><span class="n">8</span>Residual 2 → h</a></li><li class="group"><a class="g" href="#layer2">Layer 2 · last word</a></li><li><a href="#s9"><span class="n">9</span>Where inputs come from</a></li><li><a href="#s10"><span class="n">10</span>q3, k, v</a></li><li><a href="#s11"><span class="n">11</span>Attention scores</a></li><li><a href="#s12"><span class="n">12</span>Attention weights</a></li><li><a href="#s13"><span class="n">13</span>Attention</a></li><li><a href="#s14"><span class="n">14</span>Residual 1</a></li><li><a href="#s15"><span class="n">15</span>MLP</a></li><li><a href="#s16"><span class="n">16</span>Residual 2 → out3</a></li><li class="group"><a class="g" href="#readout">Readout</a></li><li><a href="#s17"><span class="n">17</span>Logits</a></li><li><a href="#s18"><span class="n">18</span>Probabilities</a></li><li class="group">Wrap-up</li><li><a href="#kvcache">KV cache</a></li><li><a href="#algorithm">The algorithm</a></li></ol>
 </nav>
 <main class="page">
 
   <header>
     <div class="crumb"><a href="../../index.html">← All pages</a> · Classic ML · Transformer</div>
     <h1>Step-by-step inference</h1>
-    <p class="lede">A tiny transformer reads “sky is blue” and predicts the next word. Two layers, vectors of 2 numbers, every multiplication done by hand. Each calculation shows the formula, then the values it uses (so you never scroll back), then the working, then the result.</p>
+    <div class="prompt"><span class="plab">Prompt</span><span class="pw">sky</span><span class="pw">is</span><span class="pw">blue</span><span class="parrow">→</span><span class="pw q">?</span></div>
   </header>
+
+  <section id="tldr" data-label="TL;DR">
+    <h2>TL;DR</h2>
+    <div class="card tldr">
+      <ul>
+        <li><b>This page is inference only.</b> Inference means <b>using a transformer that is already trained</b>: its weight matrices are fixed, and we just push the prompt through them to get the next word. Training (how those weights were found) is a separate page.</li>
+        <li><b>The prompt is “sky is blue”.</b> The model has to predict word 4. It answers <b>“today”</b> (78.8%).</li>
+        <li><b>How:</b> 2 layers, vectors of 2 numbers, every multiplication by hand: q, k, v → attention → MLP, twice, then a readout.</li>
+        <li><b>KV cache:</b> the keys k and values v of earlier words never change, so the model stores them and reuses them for every next word. Look for the <span class="kvtag">KV cache</span> tag in the steps.</li>
+        <li>Every step ends with one <b>Key idea</b> to take away.</li>
+      </ul>
+    </div>
+  </section>
+
 
   <section id="picture" data-label="The picture">
     <h2>The picture</h2>
@@ -191,6 +224,7 @@
       <li><b>MLP</b> (<span class="nm cm">green</span> chip) refines each word <b>on its own</b>. Then its result is added back (residual 2).</li>
     </ol>
     <p>A <b>residual</b> just means “add what you had before to what you just computed”.</p>
+    <div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Each layer updates every word's vector; only the last word's final vector is used to predict the next word.</div></div>
   </section>
 
   <section id="start" data-label="Starting numbers">
@@ -202,6 +236,7 @@
       <tr><td>3</td><td>blue</td><td><span class="nm">x3</span> = <span class="vec">[1, 1]</span></td></tr>
     </tbody></table></div>
     <p><b>Names used on this page.</b> v[1] means the first number of vector v, v[2] the second. Weight matrices are named by layer, as in the PDF: <span class="nm cw">WQ<sub>1</sub></span> is Layer 1's query matrix, <span class="nm cw">WQ<sub>2</sub></span> is Layer 2's. Colours: <span class="nm cq">query q</span>, <span class="nm ck">key k</span>, <span class="nm cv">value v</span>, <span class="nm ca">attention output</span>, <span class="nm cm">MLP output</span>, <span class="nm co">layer output</span>.</p>
+    <div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Words go in as plain vectors of numbers. Everything after this is multiplying and adding them.</div></div>
   </section>
 
   <section id="tools" data-label="The four tools">
@@ -241,6 +276,7 @@
   <div><span class="nm cw">W<sub>mlp,1</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.1</span><span>0</span><span>0</span><span>−0.1</span></span><div class="dim small">used by the MLP in Step 7</div></div>
 </div>
 <p>Each matrix is 2 rows × 2 columns. <b>W[r,c]</b> means the number in row r, column c. For example, in <span class="nm cw">WK<sub>1</sub></span>, W[1,2] = 1 and W[2,1] = 0.</p>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Inference never changes the weights. Training already chose them; here we only multiply.</div></div>
 <p class="next">Next: turn each word into its three vectors q, k, v.</p>
 </section>
 <section id="s2" class="step" data-label="Step 2 · q, k, v">
@@ -266,6 +302,8 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> = [(1)(1) + (1)(0), (1)(0) + (1)(2)] = <b><span class="vec">[1, 2]</span></b><br><span class="nm ck">k3</span> = [(1)(1) + (1)(0), (1)(1) + (1)(1)] = <b><span class="vec">[1, 2]</span></b><br><span class="nm cv">v3</span> = [(1)(2) + (1)(0), (1)(0) + (1)(3)] = <b><span class="vec">[2, 3]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q3</span> = <span class="vec">[1, 2]</span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="vec">[1, 2]</span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span></div></div>
 </div><div class="table-wrap"><table><thead><tr><th>Word</th><th><span class="nm cq">q</span></th><th><span class="nm ck">k</span></th><th><span class="nm cv">v</span></th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[2, 0]</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[0, 2]</span></td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[0, 3]</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[1, 2]</span></td><td><span class="vec">[1, 2]</span></td><td><span class="vec">[2, 3]</span></td></tr></tbody></table></div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>k1, k2, k3 and v1, v2, v3 are stored here. Next round they are read back, not recomputed. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>q, k, v are three different views of the same word, made by three different matrices: what it looks for, what it offers, what it hands over.</div></div>
 <p class="next">Next: each word compares its query with the keys of the words it can see.</p>
 </section>
 <section id="s3" class="step" data-label="Step 3 · attention scores">
@@ -291,6 +329,8 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k1</span> = (1)(1) + (2)(1) = 3, &nbsp;so score = 3 ÷ 1.414 = <b>2.122</b><br><span class="nm cq">q3</span> · <span class="nm ck">k2</span> = (1)(0) + (2)(1) = 2, &nbsp;so score = 2 ÷ 1.414 = <b>1.414</b><br><span class="nm cq">q3</span> · <span class="nm ck">k3</span> = (1)(1) + (2)(2) = 5, &nbsp;so score = 5 ÷ 1.414 = <b>3.536</b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>attention scores = <span class="vec">[2.122, 1.414, 3.536]</span></div></div>
 </div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>These keys are what the cache holds; a new word's query would read them from it. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>A score measures how well one word's query matches another word's key. A word never looks at later words.</div></div>
 <p class="next">Next: turn the scores into percentages.</p>
 </section>
 <section id="s4" class="step" data-label="Step 4 · attention weights">
@@ -316,6 +356,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work">e<sup>score</sup>: e<sup>2.122</sup> = 8.348, &nbsp;e<sup>1.414</sup> = 4.112, &nbsp;e<sup>3.536</sup> = 34.329<br>Σ = 8.348 + 4.112 + 34.329 = 46.789<br>weights = [8.348 ÷ 46.789, 4.112 ÷ 46.789, 34.329 ÷ 46.789] = <b><span class="vec">[0.1784, 0.0879, 0.7337]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>attention weights = <span class="vec">[0.1784, 0.0879, 0.7337]</span> <span class='dim'>(add up to 1)</span></div></div>
 </div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Softmax turns each word's scores into shares that add up to 1, so attention will be a weighted average.</div></div>
 <p class="next">Next: use these weights to blend the value vectors.</p>
 </section>
 <section id="s5" class="step" data-label="Step 5 · attention">
@@ -340,7 +381,9 @@
   <div class="cr"><span class="lab">Values</span><div>weights = <span class="vec">[0.1784, 0.0879, 0.7337]</span> <span class='dim'>(Step 4)</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> &nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span> <span class='dim'>(Step 2)</span></div></div>
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ca">attn3</span> = 0.1784 × <span class="vec">[2, 0]</span> + 0.0879 × <span class="vec">[0, 3]</span> + 0.7337 × <span class="vec">[2, 3]</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="vec">[0.357, 0]</span> + <span class="vec">[0, 0.264]</span> + <span class="vec">[1.467, 2.201]</span> = <b><span class="vec">[1.824, 2.465]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn3</span> = <span class="vec">[1.824, 2.465]</span></div></div>
-</div><div class="card key"><p>Look at <span class="nm ca">attn2</span> = <span class="vec">[1, 1.5]</span>: its first number came from v1, the value of “sky”. So “sky” is now blended into Token 2.</p></div>
+</div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>The values v1, v2, v3 come from the cache too, when a new word arrives. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Attention is the only step where words mix. <span class="nm ca">attn2</span> = <span class="vec">[1, 1.5]</span> took 50% of the value of “sky”; <span class="nm ca">attn3</span> took 18% of “sky” and 9% of “is”.</div></div>
 <p class="next">Next: add each word's own input back.</p>
 </section>
 <section id="s6" class="step" data-label="Step 6 · residual 1">
@@ -366,6 +409,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after<sub>attn</sub>3</span> = [1 + 1.824, 1 + 2.465] = <b><span class="vec">[2.824, 3.465]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[2.824, 3.465]</span></div></div>
 </div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>The residual keeps the word itself: attention adds to the word's vector, it never replaces it.</div></div>
 <p class="next">Next: refine each word on its own with the MLP.</p>
 </section>
 <section id="s7" class="step" data-label="Step 7 · MLP">
@@ -391,6 +435,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[2.824, 3.465]</span>) = <span class="vec">[2.824, 3.465]</span> <span class='dim'>(no negatives, nothing changes)</span><br><span class="nm cm">mlp3</span> = <span class="vec">[2.824, 3.465]</span> × <span class="nm cw">W<sub>mlp,1</sub></span> = [(2.824)(0.1) + (3.465)(0), (2.824)(0) + (3.465)(−0.1)] = <b><span class="vec">[0.282, −0.347]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp3</span> = <span class="vec">[0.282, −0.347]</span></div></div>
 </div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>The MLP works on each word alone. Nothing mixes here.</div></div>
 <p class="next">Next: add the MLP result back to get the layer's output.</p>
 </section>
 <section id="s8" class="step" data-label="Step 8 · residual 2 → h">
@@ -416,6 +461,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">h3</span> = [2.824 + 0.282, 3.465 + (−0.347)] = <b><span class="vec">[3.106, 3.118]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm co">h3</span> = <span class="vec">[3.106, 3.118]</span></div></div>
 </div><div class="table-wrap"><table><thead><tr><th>Word</th><th>x (input)</th><th>attn</th><th>after<sub>attn</sub></th><th>mlp</th><th>h (output)</th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[1, 0]</span></td><td><span class="vec">[2, 0]</span></td><td><span class="vec">[3, 0]</span></td><td><span class="vec">[0.3, 0]</span></td><td><b><span class="vec">[3.3, 0]</span></b></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[1, 1.5]</span></td><td><span class="vec">[1, 2.5]</span></td><td><span class="vec">[0.1, −0.25]</span></td><td><b><span class="vec">[1.1, 2.25]</span></b></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[1.824, 2.465]</span></td><td><span class="vec">[2.824, 3.465]</span></td><td><span class="vec">[0.282, −0.347]</span></td><td><b><span class="vec">[3.106, 3.118]</span></b></td></tr></tbody></table></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>A layer's output has the same size as its input, so layers can be stacked. h2 and h3 now carry earlier words inside them.</div></div>
 <p class="next">Next: Layer 2 takes h1, h2, h3 as its inputs.</p>
 </section>
 <section id="layer2" class="part" data-label="Layer 2"><h2>Layer 2: only the last word finishes</h2><p>Layer 2 runs the same recipe, with its own weights, on h1, h2, h3. Because it is the <b>last</b> layer and we only predict the word after Token 3, only Token 3 needs to finish. Tokens 1 and 2 still matter: they supply keys and values for Token 3 to read. From here on, q, k, v, attn, after<sub>attn</sub> and mlp mean <b>Layer 2’s</b> vectors, made from h1, h2, h3.</p></section>
@@ -433,6 +479,8 @@
   <div><span class="nm cw">WV<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span><div class="dim small">copies the vector unchanged</div></div>
   <div><span class="nm cw">W<sub>mlp,2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0.05</span><span>0</span><span>0</span><span>0.05</span></span><div class="dim small">used in Step 15</div></div>
 </div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>This is exactly why a KV cache stores only k and v: earlier words are never asked for a query again. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>In the last layer, earlier words only need to provide their k and v. Only the last word needs a query.</div></div>
 <p class="next">Next: make the Layer 2 vectors from h1, h2, h3.</p>
 </section>
 <section id="s10" class="step" data-label="Step 10 · q, k, v (L2)">
@@ -458,6 +506,8 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> = [(3.106)(1) + (3.118)(0), (3.106)(0) + (3.118)(1)] = <b><span class="vec">[3.106, 3.118]</span></b><br><span class="nm ck">k3</span> = [(3.106)(0) + (3.118)(1), (3.106)(1) + (3.118)(0)] = <b><span class="vec">[3.118, 3.106]</span></b><br><span class="nm cv">v3</span> = [(3.106)(1) + (3.118)(0), (3.106)(0) + (3.118)(1)] = <b><span class="vec">[3.106, 3.118]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cq">q3</span> = <span class="vec">[3.106, 3.118]</span> &nbsp;&nbsp; <span class="nm ck">k3</span> = <span class="vec">[3.118, 3.106]</span> &nbsp;&nbsp; <span class="nm cv">v3</span> = <span class="vec">[3.106, 3.118]</span></div></div>
 </div><div class="table-wrap"><table><thead><tr><th>Word</th><th>h (input)</th><th><span class="nm cq">q</span></th><th><span class="nm ck">k</span></th><th><span class="nm cv">v</span></th></tr></thead><tbody><tr><td>Token 1 ("sky")</td><td><span class="vec">[3.3, 0]</span></td><td><span class='dim'>skipped</span></td><td><span class="vec">[0, 3.3]</span></td><td><span class="vec">[3.3, 0]</span></td></tr><tr><td>Token 2 ("is")</td><td><span class="vec">[1.1, 2.25]</span></td><td><span class='dim'>skipped</span></td><td><span class="vec">[2.25, 1.1]</span></td><td><span class="vec">[1.1, 2.25]</span></td></tr><tr><td>Token 3 ("blue")</td><td><span class="vec">[3.106, 3.118]</span></td><td><span class="vec">[3.106, 3.118]</span></td><td><span class="vec">[3.118, 3.106]</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr></tbody></table></div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>Layer 2's k1, k2, k3 and v1, v2, v3 are stored as well. The cache holds one set per layer. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Layer 2 does the same arithmetic on Layer 1's outputs, with its own weights.</div></div>
 <p class="next">Next: Token 3's query scores all three keys.</p>
 </section>
 <section id="s11" class="step" data-label="Step 11 · attention scores (L2)">
@@ -471,6 +521,8 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cq">q3</span> · <span class="nm ck">k1</span> = (3.106)(0) + (3.118)(3.3) = 10.289, &nbsp;so score = 10.289 ÷ 1.414 = <b>7.277</b><br><span class="nm cq">q3</span> · <span class="nm ck">k2</span> = (3.106)(2.25) + (3.118)(1.1) = 10.419, &nbsp;so score = 10.419 ÷ 1.414 = <b>7.368</b><br><span class="nm cq">q3</span> · <span class="nm ck">k3</span> = (3.106)(3.118) + (3.118)(3.106) = 19.37, &nbsp;so score = 19.37 ÷ 1.414 = <b>13.699</b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>attention scores = <span class="vec">[7.277, 7.368, 13.699]</span></div></div>
 </div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>Next round, the query of “today” reads these three keys from the cache, plus its own new key. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>The last word's query decides which words matter for the prediction.</div></div>
 <p class="next">Next: softmax these three scores.</p>
 </section>
 <section id="s12" class="step" data-label="Step 12 · attention weights (L2)">
@@ -484,6 +536,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work">e<sup>score</sup>: e<sup>7.277</sup> = 1,447, &nbsp;e<sup>7.368</sup> = 1,584, &nbsp;e<sup>13.699</sup> = 890,021<br>Σ = 1,447 + 1,584 + 890,021 = 893,052<br>weights = [1,447 ÷ 893,052, 1,584 ÷ 893,052, 890,021 ÷ 893,052] = <b><span class="vec">[0.0016, 0.0018, 0.9966]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>attention weights = <span class="vec">[0.0016, 0.0018, 0.9966]</span> <span class='dim'>(add up to 1)</span></div></div>
 </div><p>The scores are large (around 7 and 14), so e<sup>score</sup> is in the thousands and millions. That is fine: only the ratios matter. Score 3 beats the others by about 6, and e<sup>6</sup> ≈ 400, so Token 3 gets almost all the weight.</p>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>A big score gap gives almost all the weight to one word: here “blue” keeps 99.7% on itself.</div></div>
 <p class="next">Next: blend the Layer 2 values.</p>
 </section>
 <section id="s13" class="step" data-label="Step 13 · attention (L2)">
@@ -497,6 +550,8 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm ca">attn3</span> = 0.0016 × <span class="vec">[3.3, 0]</span> + 0.0018 × <span class="vec">[1.1, 2.25]</span> + 0.9966 × <span class="vec">[3.106, 3.118]</span><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="vec">[0.005, 0]</span> + <span class="vec">[0.002, 0.004]</span> + <span class="vec">[3.095, 3.107]</span> = <b><span class="vec">[3.102, 3.111]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm ca">attn3</span> = <span class="vec">[3.102, 3.111]</span></div></div>
 </div>
+<div class="kvnote"><span class="kvtag">KV cache</span><div>Same for the values v1, v2, v3. <a href="#kvcache">How the cache works ↓</a></div></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Even attending mostly to itself, “blue” still uses the whole sentence: h3 already mixed in “sky” and “is” in Layer 1.</div></div>
 <p class="next">Next: add h3 back.</p>
 </section>
 <section id="s14" class="step" data-label="Step 14 · residual 1 (L2)">
@@ -510,6 +565,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm cx">after<sub>attn</sub>3</span> = [3.106 + 3.102, 3.118 + 3.111] = <b><span class="vec">[6.208, 6.229]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[6.208, 6.229]</span></div></div>
 </div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Same residual as Layer 1: keep h3, add what attention found.</div></div>
 <p class="next">Next: the MLP.</p>
 </section>
 <section id="s15" class="step" data-label="Step 15 · MLP (L2)">
@@ -523,6 +579,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work">ReLU(<span class="vec">[6.208, 6.229]</span>) = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(no negatives, nothing changes)</span><br><span class="nm cm">mlp3</span> = <span class="vec">[6.208, 6.229]</span> × <span class="nm cw">W<sub>mlp,2</sub></span> = [(6.208)(0.05) + (6.229)(0), (6.208)(0) + (6.229)(0.05)] = <b><span class="vec">[0.31, 0.311]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span></div></div>
 </div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Same MLP idea as Layer 1, with Layer 2's weights.</div></div>
 <p class="next">Next: add the MLP result back to get out3.</p>
 </section>
 <section id="s16" class="step" data-label="Step 16 · residual 2 → out3">
@@ -535,7 +592,8 @@
   <div class="cr"><span class="lab">Values</span><div><span class="nm cx">after<sub>attn</sub>3</span> = <span class="vec">[6.208, 6.229]</span> <span class='dim'>(Step 14)</span> &nbsp; <span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span> <span class='dim'>(Step 15)</span></div></div>
   <div class="cr"><span class="lab">Work</span><div class="work"><span class="nm co">out3</span> = [6.208 + 0.31, 6.229 + 0.311] = <b><span class="vec">[6.518, 6.54]</span></b></div></div>
   <div class="cr res"><span class="lab">Result</span><div><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span></div></div>
-</div><div class="card key"><p><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span> is everything the model knows about “sky is blue …” squeezed into two numbers. The readout uses only this vector.</p></div>
+</div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b><span class="nm co">out3</span> = <span class="vec">[6.518, 6.54]</span> is the whole prompt summed up in one vector. The readout uses only this.</div></div>
 <p class="next">Next: turn out3 into one score per vocabulary word.</p>
 </section>
 <section id="readout" class="part" data-label="Readout"><h2>Readout: from out3 to the next word</h2><p>Our vocabulary has four words: “today”, “!”, “car”, “banana”. One matrix turns out3 into one score per word.</p></section>
@@ -550,6 +608,7 @@
   <div class="cr"><span class="lab">Work</span><div class="work">today: &nbsp;(6.518)(0.8) + (6.54)(1) = 5.214 + 6.54 = <b>11.754</b><br>!: &nbsp;(6.518)(1) + (6.54)(0.6) = 6.518 + 3.924 = <b>10.442</b><br>car: &nbsp;(6.518)(−0.5) + (6.54)(0.2) = (−3.259) + 1.308 = <b>−1.951</b><br>banana: &nbsp;(6.518)(−1) + (6.54)(−0.5) = (−6.518) + (−3.27) = <b>−9.788</b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>logits = <span class="vec">[11.754, 10.442, −1.951, −9.788]</span></div></div>
 </div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Each vocabulary word has a column in W<sub>U</sub>; the better it matches out3, the bigger its logit.</div></div>
 <p class="next">Next: softmax the logits.</p>
 </section>
 <section id="s18" class="step" data-label="Step 18 · probabilities">
@@ -563,7 +622,27 @@
   <div class="cr"><span class="lab">Work</span><div class="work">e<sup>logit</sup>: e<sup>11.754</sup> = 127,262, &nbsp;e<sup>10.442</sup> = 34,269, &nbsp;e<sup>−1.951</sup> = 0.142, &nbsp;e<sup>−9.788</sup> ≈ 0<br>Σ = 127,262 + 34,269 + 0.142 + 0 = 161,531<br>P = [127,262 ÷ 161,531, 34,269 ÷ 161,531, 0.142 ÷ 161,531, 0 ÷ 161,531] = <b>[78.8%, 21.2%, ≈ 0%, ≈ 0%]</b></div></div>
   <div class="cr res"><span class="lab">Result</span><div>P = [78.8%, 21.2%, ≈ 0%, ≈ 0%] &nbsp;<span class='dim'>for today, !, car, banana</span></div></div>
 </div><div class="card take"><p><b>Token 4 = “today”</b> (78.8%). The model would print “sky is blue today”. (If it sampled instead of picking the top word, it would print “!” about 21% of the time.)</p></div>
+<div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>The model outputs probabilities. Taking the top word is one choice; sampling from them is another.</div></div>
 
+</section>
+<section id="kvcache" class="part" data-label="KV cache">
+  <h2>KV cache: reuse k and v for the next word</h2>
+  <p>We have the answer “today”. To write one more word, the model runs again on “sky is blue today”. Most of that work was already done.</p>
+  <p><b>The trick:</b> a word only ever looks at itself and earlier words. So the k and v of “sky”, “is”, “blue” come out exactly the same next round: adding “today” after them cannot change them. The model keeps them in a <b>KV cache</b> (a stored table of keys and values, one per word per layer) and only computes the new word.</p>
+  <div class="kvpic">
+    <div class="kvcap">The KV cache after reading “sky is blue” (numbers from Steps 2 and 10)</div>
+    <div class="table-wrap"><table><thead><tr><th>Word</th><th>Layer 1 k</th><th>Layer 1 v</th><th>Layer 2 k</th><th>Layer 2 v</th></tr></thead><tbody><tr><td>“sky”</td><td><span class="vec">[1, 1]</span></td><td><span class="vec">[2, 0]</span></td><td><span class="vec">[0, 3.3]</span></td><td><span class="vec">[3.3, 0]</span></td></tr><tr><td>“is”</td><td><span class="vec">[0, 1]</span></td><td><span class="vec">[0, 3]</span></td><td><span class="vec">[2.25, 1.1]</span></td><td><span class="vec">[1.1, 2.25]</span></td></tr><tr><td>“blue”</td><td><span class="vec">[1, 2]</span></td><td><span class="vec">[2, 3]</span></td><td><span class="vec">[3.118, 3.106]</span></td><td><span class="vec">[3.106, 3.118]</span></td></tr><tr><td><b>“today”</b> <span class='dim'>(next round)</span></td><td><b>new</b></td><td><b>new</b></td><td><b>new</b></td><td><b>new</b></td></tr></tbody></table></div>
+  </div>
+  <p><b>Next round, with the cache:</b> make only the new word's vector x4 (for “today”) and its q4, k4, v4 in each layer; add k4, v4 to the table; q4 then scores against all four keys and blends all four values.</p>
+  <p><b>Without the cache:</b> redo Steps 2–16 for all four words. With long prompts that is most of the work, and it repeats for every new word.</p>
+  <h4>Where in our steps the cache is written and read</h4>
+  <div class="table-wrap"><table><thead><tr><th></th><th>Written (stored)</th><th>Read back</th></tr></thead><tbody><tr><td>Layer 1</td><td>Step 2: k1, k2, k3 and v1, v2, v3</td><td>Step 3 (keys), Step 5 (values)</td></tr><tr><td>Layer 2</td><td>Step 10: k1, k2, k3 and v1, v2, v3</td><td>Step 11 (keys), Step 13 (values)</td></tr></tbody></table></div>
+  <h4>What is the cache key?</h4>
+  <p>The model itself knows nothing about chats, threads or users. The software running it keeps the cache. Inside one request the cache is simply a list: word 1, word 2, word 3, … in each layer. Nothing needs to be looked up.</p>
+  <p>Some systems keep the cache after a request finishes and reuse it for a <b>new</b> request (called <b>prefix caching</b> or prompt caching). Then the key is <b>the exact sequence of words from the start</b> (in practice a hash of it), for the same model. It must match from the first word, because each word's k and v depend on every word before it: in Layer 2, k2 = <span class="vec">[2.25, 1.1]</span> came from h2, which already holds part of “sky”.</p>
+  <div class="table-wrap"><table><thead><tr><th>New request</th><th>Can reuse the cached k, v for</th><th>Why</th></tr></thead><tbody><tr><td>“sky is blue today”</td><td><b>all 3 words</b></td><td>starts with exactly “sky is blue”</td></tr><tr><td>“sky is red”</td><td><b>“sky”, “is”</b></td><td>same first 2 words; “red” and everything after it are new</td></tr><tr><td>“the sky is blue”</td><td><b>nothing</b></td><td>the first word differs: every word after it has different earlier words (and, in real models, a different position), so its k and v change</td></tr></tbody></table></div>
+  <p class="dim">Queries are not stored: only the newest word's q is ever used. That is the same reason Step 9 could skip q1 and q2 in Layer 2. Reading the prompt for the first time and filling the cache is called <b>prefill</b>; adding one word at a time is called <b>decoding</b>.</p>
+  <div class="kidea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M10 17h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><div><b>Key idea</b>Earlier words never change once written, so their k and v are computed once and reused for every new word. That is what makes generating long text fast.</div></div>
 </section>
 
   <section id="algorithm" data-label="The algorithm">
@@ -574,7 +653,7 @@
         <div class="eg"><span class="eglab">Our example · starting numbers</span><span class="nm cx">x1</span> = <span class="vec">[1, 0]</span> “sky” &nbsp; <span class="nm cx">x2</span> = <span class="vec">[0, 1]</span> “is” &nbsp; <span class="nm cx">x3</span> = <span class="vec">[1, 1]</span> “blue”</div></li>
       <li><b>Layer 1: every word goes through a–g.</b>
         <ol type="a">
-          <li><b>q, k, v.</b> Multiply the word's vector by WQ, WK, WV.
+          <li><b>q, k, v.</b> Multiply the word's vector by WQ, WK, WV. <span class='kvtag'>KV cache</span> k and v are stored.
             <div class="eg"><span class="eglab">Our example · Step 2</span><span class="nm cq">q1</span> = <span class="vec">[1, 0]</span> &nbsp; <span class="nm cq">q2</span> = <span class="vec">[0, 2]</span> &nbsp; <span class="nm cq">q3</span> = <span class="vec">[1, 2]</span><br><span class="nm ck">k1</span> = <span class="vec">[1, 1]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[0, 1]</span> &nbsp; <span class="nm ck">k3</span> = <span class="vec">[1, 2]</span><br><span class="nm cv">v1</span> = <span class="vec">[2, 0]</span> &nbsp; <span class="nm cv">v2</span> = <span class="vec">[0, 3]</span> &nbsp; <span class="nm cv">v3</span> = <span class="vec">[2, 3]</span></div></li>
           <li><b>Attention scores.</b> Each word's q against the k of itself and every earlier word (dot product, ÷ √2).
             <div class="eg"><span class="eglab">Our example · Step 3</span>“sky” <span class="vec">[0.707]</span> &nbsp; “is” <span class="vec">[1.414, 1.414]</span> &nbsp; “blue” <span class="vec">[2.122, 1.414, 3.536]</span></div></li>
@@ -589,14 +668,14 @@
           <li><b>Residual 2.</b> Add the MLP result back: h = after<sub>attn</sub> + mlp. This is Layer 1's output.
             <div class="eg"><span class="eglab">Our example · Step 8</span><span class="nm co">h1</span> = <span class="vec">[3.3, 0]</span> &nbsp; <span class="nm co">h2</span> = <span class="vec">[1.1, 2.25]</span> &nbsp; <span class="nm co">h3</span> = <span class="vec">[3.106, 3.118]</span><br><span class='dim'>h2 carries part of “sky”; h3 carries parts of “sky” and “is” (both came in at step d).</span></div></li>
         </ol></li>
-      <li><b>Layer 2: the same a–g, with h1, h2, h3 as input.</b> It is the last layer, so only the last word (“blue”) goes all the way through. “sky” and “is” only make their k and v, for “blue” to read.
-        <div class="eg"><span class="eglab">Our example · Steps 10–16</span><span class="nm cq">q3</span> = <span class="vec">[3.106, 3.118]</span> &nbsp; <span class="nm ck">k1</span> = <span class="vec">[0, 3.3]</span> &nbsp; <span class="nm ck">k2</span> = <span class="vec">[2.25, 1.1]</span> &nbsp; <span class="nm ck">k3</span> = <span class="vec">[3.118, 3.106]</span><br>attention scores <span class="vec">[7.277, 7.368, 13.699]</span> → attention weights <span class="vec">[0.0016, 0.0018, 0.9966]</span><br><span class="nm ca">attn3</span> = <span class="vec">[3.102, 3.111]</span> → after<sub>attn</sub>3 = <span class="vec">[6.208, 6.229]</span> → <span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span> → <span class="nm co">out3</span> = <b><span class="vec">[6.518, 6.54]</span></b></div></li>
+      <li><b>Layer 2: the same a–g, with h1, h2, h3 as input.</b> It is the last layer, so only the last word (“blue”) goes all the way through. “sky” and “is” only make their k and v, for “blue” to read. <span class='kvtag'>KV cache</span> these k and v are stored too.
+        <div class="eg"><span class="eglab">Our example · Steps 10–16</span>k = h × <span class="nm cw">WK<sub>2</sub></span>, with <span class="nm cw">WK<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>0</span><span>1</span><span>1</span><span>0</span></span> which <b>swaps the two numbers</b>:<br><span class="nm ck">k1</span> = <span class="vec">[3.3, 0]</span> × <span class="nm cw">WK<sub>2</sub></span> = [(3.3)(0) + (0)(1), (3.3)(1) + (0)(0)] = <b><span class="vec">[0, 3.3]</span></b><br>so each k is its h with the two numbers swapped: &nbsp;h2 = <span class="vec">[1.1, 2.25]</span> → <span class="nm ck">k2</span> = <span class="vec">[2.25, 1.1]</span>, &nbsp;h3 = <span class="vec">[3.106, 3.118]</span> → <span class="nm ck">k3</span> = <span class="vec">[3.118, 3.106]</span><br>q and v use <span class="nm cw">WQ<sub>2</sub></span> = <span class="nm cw">WV<sub>2</sub></span> = <span class="mat" style="grid-template-columns:repeat(2,auto)"><span>1</span><span>0</span><span>0</span><span>1</span></span>, which copies the vector unchanged: <span class="nm cq">q3</span> = h3 = <span class="vec">[3.106, 3.118]</span>, &nbsp;<span class="nm cv">v1</span> = h1, <span class="nm cv">v2</span> = h2, <span class="nm cv">v3</span> = h3<br>attention scores <span class="vec">[7.277, 7.368, 13.699]</span> → attention weights <span class="vec">[0.0016, 0.0018, 0.9966]</span><br><span class="nm ca">attn3</span> = <span class="vec">[3.102, 3.111]</span> → after<sub>attn</sub>3 = <span class="vec">[6.208, 6.229]</span> → <span class="nm cm">mlp3</span> = <span class="vec">[0.31, 0.311]</span> → <span class="nm co">out3</span> = <b><span class="vec">[6.518, 6.54]</span></b></div></li>
       <li><b>Readout.</b> Multiply the last word's final vector by W<sub>U</sub>: one logit (raw score) per vocabulary word.
         <div class="eg"><span class="eglab">Our example · Step 17</span>today 11.754, &nbsp;! 10.442, &nbsp;car −1.951, &nbsp;banana −9.788</div></li>
       <li><b>Pick the word.</b> Softmax the logits into probabilities; take the biggest.
         <div class="eg"><span class="eglab">Our example · Step 18</span>today 78.8%, &nbsp;! 21.2%, &nbsp;car ≈ 0%, &nbsp;banana ≈ 0% &nbsp;→ <b>“today”</b></div></li>
-      <li><b>Keep writing.</b> Add the new word to the prompt and start again from step 1.
-        <div class="eg"><span class="eglab">Our example · next round</span>“sky is blue today” → 4 starting vectors → Layer 1 → Layer 2 → the word after “today”</div></li>
+      <li><b>Keep writing, using the KV cache.</b> Add the new word to the prompt and run again, but only for the new word: its q, k, v in each layer are new; the k and v of every earlier word come from the cache.
+        <div class="eg"><span class="eglab">Our example · next round</span>“sky is blue today”: compute x4, q4, k4, v4 in Layer 1 and Layer 2 for “today” only → q4 reads k1–k4 and v1–v4 → out4 → the word after “today”</div></li>
     </ol>
     <div class="card take"><p><b>Takeaway.</b> Words mix in one place only: <b>attention</b> (step d). There, <span class="nm ca">attn2</span> took 50% of the value of “sky”, and <span class="nm ca">attn3</span> took 18% of “sky” and 9% of “is”. The residuals and the MLP work on one word at a time, so they just carry that mix forward into h1, h2, h3. That is why out3, the final vector of “blue”, knows about the whole sentence, and why Layer 2 needed k and v from h1 and h2 but not q1 or q2.</p></div>
   </section>
