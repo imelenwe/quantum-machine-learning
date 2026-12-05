@@ -566,7 +566,7 @@
 
     <!-- QSVM -->
     <div class="topic" id="t-qsvm" data-label="SVM → quantum kernel">
-      <div class="topic-head"><h3>SVM, and what QSVM changes</h3><span class="used">Basic ML · QSVM</span></div>
+      <div class="topic-head"><h3>SVM, and what QSVM changes</h3><span class="used">Classic ML · QSVM</span></div>
       <p class="oneline">An <b>SVM</b> (support vector machine) is a classical method that draws a boundary between two classes of data. QSVM keeps the SVM. It changes only how the similarity of two points is measured.</p>
 
       <h4>Step 1 · The SVM draws the widest boundary</h4>
@@ -1099,12 +1099,12 @@
     <p class="sec-intro">The key results of each project, with one takeaway for each.</p>
 
     <div class="topic" id="r-ml" data-label="Results: machine learning">
-      <div class="topic-head"><h3>Results: machine learning (Titanic)</h3><span class="used">Basic ML · QSVM</span></div>
+      <div class="topic-head"><h3>Results: machine learning (Titanic)</h3><span class="used">Classic ML · QSVM</span></div>
       <p class="meta"><b>Compared:</b> a classical SVM and QSVM with two feature maps. QSVM ran on a simulator (all data) and on ibm_fez (16 training and 8 test points). <b>Read:</b> the percentage of test passengers that the model classified correctly. Higher is better.</p>
       <div class="table-wrap"><table>
         <thead><tr><th>Setting</th><th>Data (train / test)</th><th>Accuracy</th></tr></thead>
         <tbody>
-          <tr><td>Classical SVM, RBF, 8 features (Basic ML)</td><td>711 / 178</td><td>79.8%</td></tr>
+          <tr><td>Classical SVM, RBF, 8 features (Classic ML)</td><td>711 / 178</td><td>79.8%</td></tr>
           <tr><td>Classical SVM, RBF, 7 features (QSVM notebook)</td><td>711 / 178</td><td>77.5%</td></tr>
           <tr><td>QSVM simulator, ZZ linear</td><td>711 / 178</td><td>80.9%</td></tr>
           <tr><td>QSVM simulator, ZZ full</td><td>711 / 178</td><td class="good">83.1%</td></tr>
@@ -1198,7 +1198,7 @@
         <tr><td><a href="#t-pce">PCE</a></td><td>Each number in one slot (XX, YY or ZZ) on a qubit pair</td><td>Large 0/1 problems on few qubits</td><td>Lab 4b Ex 4: 160 numbers on 11 qubits</td></tr>
 
         <tr class="grp"><td colspan="4">3 · Quantum learning technique: what circuit runs</td></tr>
-        <tr><td><a href="#t-qsvm">SVM and RBF kernel</a></td><td>A classical classifier with the widest boundary</td><td>Classification of tabular data</td><td>Basic ML (79.8%), QSVM baseline (77.5%)</td></tr>
+        <tr><td><a href="#t-qsvm">SVM and RBF kernel</a></td><td>A classical classifier with the widest boundary</td><td>Classification of tabular data</td><td>Classic ML (79.8%), QSVM baseline (77.5%)</td></tr>
         <tr><td><a href="#t-qsvm">QSVM (quantum kernel)</a></td><td>An SVM with similarity from a circuit overlap</td><td>Quantum machine learning for classification</td><td>Titanic: simulator 80.9% and 83.1%; ibm_fez 62.5%</td></tr>
         <tr><td><a href="#t-vqe">VQE</a></td><td>A dial circuit that the optimiser tunes to the lowest energy</td><td>Chemistry and materials: ground-state energies</td><td>One qubit, H = 3X − 2Y + Z, E₀ = −3.742</td></tr>
         <tr><td><a href="#t-qaoa">QAOA</a></td><td>Alternate cost and mixer layers, with dials γ and β</td><td>Combinatorial optimisation</td><td>MaxCut (p = 1 to 10), Lab 4b Ex 2 (p = 1), Lab 4b Ex 4 (circuit shape for PCE)</td></tr>
@@ -1235,7 +1235,7 @@
       <p><a href="QAOA/partition-problem/ErrorMitigation/pec_step_by_step.html"><b>PEC, step by step →</b></a> the full derivation, from one noisy qubit.</p>
       <p><a href="QAOA/partition-problem/ErrorMitigation/zne_and_twirling.html"><b>ZNE and Pauli twirling →</b></a> cos(k·θ) and (cos θ)ᵏ, worked out.</p>
       <p><a href="QAOA/partition-problem/ErrorMitigation/reading_the_partition_score.html"><b>Reading the partition score →</b></a> what the loss numbers mean.</p>
-      <p><a href="Basic%20ML/backprop-workbook.html"><b>Backprop Workbook →</b></a> one small network, worked by hand.</p>
+      <p><a href="ClassicML/backprop-workbook.html"><b>Backprop Workbook →</b></a> one small network, worked by hand.</p>
     </div>
   </section>
 
